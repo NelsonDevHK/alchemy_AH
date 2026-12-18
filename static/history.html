@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Price history · Forever Market</title>
+  <link rel="icon" href="/favicon.ico?v=1" type="image/x-icon">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/common.js" defer></script>
+  <script src="/assets/history.js?v=2" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/">◆ <span>FOREVER <strong>MARKET</strong></span></a>
+      <span class="region">● &nbsp; US</span>
+    </header>
+    <div class="page-heading"><div><a id="back" class="back-link" href="/">← Back to market</a><p class="eyebrow" data-i18n="history">PRICE HISTORY</p><div class="history-title"><span id="item-icon"></span><div><h1 id="selected-name">Loading…</h1><p id="selected-english" class="item-english"></p></div></div><p id="selected-subtitle" class="muted"></p></div><label><span class="sr-only" data-i18n="language">Language</span><select id="language"><option value="en">English</option><option value="zh-Hant">繁體中文</option></select></label></div>
+    <p id="status" role="status" class="notice"></p>
+    <p id="icon-cache-status" role="status" class="notice" hidden></p>
+    <div class="dashboard">
+      <section class="panel chart-panel">
+        <div class="panel-head"><h2 data-i18n="priceHistory">Price history</h2><div class="range">1D <span data-i18n="candles">CANDLES</span></div></div>
+        <div class="metrics"><div><span data-i18n="lowest">Lowest / unit</span><strong id="metric-price">—</strong></div><div><span data-i18n="listed">Listed units</span><strong id="metric-quantity">—</strong></div><div><span data-i18n="estimated">Est. auctions / day</span><strong id="metric-sold">—</strong></div></div>
+        <div class="chart-wrap"><svg id="chart" viewBox="0 0 900 280" role="img" aria-label="Daily observed price candles"></svg><p id="chart-empty">Loading…</p></div>
+        <p class="footnote" data-i18n="chartNote">Daily candles use observed hourly minimum prices, not actual sales or intrahour highs and lows.</p>
+      </section>
+      <aside class="panel deposit-panel">
+        <p class="eyebrow" data-i18n="sellTools">SELLING TOOLS</p><h2 data-i18n="deposit">Deposit calculator</h2>
+        <p class="muted" data-i18n="depositDesc">Estimated listing deposit for the selected item.</p>
+        <label class="field"><span data-i18n="quantity">Quantity</span><input id="quantity" type="number" min="1" max="1000000" value="1"></label>
+        <label class="field"><span data-i18n="duration">Duration</span><select id="duration"><option value="2">2h · 5%</option><option value="8">8h · 20%</option><option value="24">24h · 60%</option></select></label>
+        <div class="deposit-total"><span data-i18n="estimatedDeposit">Estimated deposit</span><strong id="deposit-result">—</strong></div>
+        <p class="footnote" data-i18n="depositNote">Alliance/Horde only. Rounding is unverified. Returned on sale; lost on expiry or cancellation.</p>
+      </aside>
+    </div>
+    <footer><span data-i18n="credit">Data by</span> <a href="https://forever-ah.com/" target="_blank" rel="noopener noreferrer">Forever AH</a> &amp; Blizzard Battle.net API. <span data-i18n="disclaimer">Not affiliated with Blizzard.</span> · <a href="/assets/Cinzel-OFL.txt" data-i18n="fontLicense">Font license</a></footer>
+  </main>
+</body>
+</html>

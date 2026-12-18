@@ -1,0 +1,68 @@
+[
+  {
+    "recipe_id": 24266, "recipe_name": "Gurubashi Mojo Madness", "crafted_quantity": 3,
+    "source_url": "https://nether.wowhead.com/tooltip/spell/24266?dataEnv=16&locale=0",
+    "item": {"item_id": 19931, "name": "Gurubashi Mojo Madness", "sell_price": 0},
+    "reagents": [{"item_id": 12938, "name": "Blood of Heroes", "quantity": 1}, {"item_id": 19943, "name": "Massive Mojo", "quantity": 1}, {"item_id": 12804, "name": "Powerful Mojo", "quantity": 6}, {"item_id": 13468, "name": "Black Lotus", "quantity": 1}]
+  },
+  {
+    "recipe_id": 17632, "recipe_name": "Alchemist's Stone", "crafted_quantity": 1,
+    "source_url": "https://nether.wowhead.com/tooltip/spell/17632?dataEnv=16&locale=0",
+    "item": {"item_id": 13503, "name": "Alchemist's Stone", "sell_price": 25000, "auctionable": false},
+    "reagents": [{"item_id": 7078, "name": "Essence of Fire", "quantity": 8}, {"item_id": 7076, "name": "Essence of Earth", "quantity": 8}, {"item_id": 7082, "name": "Essence of Air", "quantity": 8}, {"item_id": 7080, "name": "Essence of Water", "quantity": 8}, {"item_id": 12803, "name": "Living Essence", "quantity": 8}, {"item_id": 9262, "name": "Black Vitriol", "quantity": 2}, {"item_id": 13468, "name": "Black Lotus", "quantity": 4}]
+  },
+  {
+    "recipe_id": 24368, "recipe_name": "Major Troll's Blood Elixir", "crafted_quantity": 1,
+    "source_url": "https://nether.wowhead.com/tooltip/spell/24368?dataEnv=16&locale=0",
+    "item": {"item_id": 20004, "name": "Major Troll's Blood Elixir", "sell_price": 1000},
+    "reagents": [{"item_id": 8846, "name": "Gromsblood", "quantity": 1}, {"item_id": 13466, "name": "Plaguebloom", "quantity": 2}, {"item_id": 8925, "name": "Crystal Vial", "quantity": 1}]
+  },
+  {
+    "recipe_id": 24367, "recipe_name": "Living Action Potion", "crafted_quantity": 1,
+    "source_url": "https://nether.wowhead.com/tooltip/spell/24367?dataEnv=16&locale=0",
+    "item": {"item_id": 20008, "name": "Living Action Potion", "sell_price": 600},
+    "reagents": [{"item_id": 13467, "name": "Icecap", "quantity": 2}, {"item_id": 13465, "name": "Mountain Silversage", "quantity": 2}, {"item_id": 10286, "name": "Heart of the Wild", "quantity": 2}, {"item_id": 8925, "name": "Crystal Vial", "quantity": 1}]
+  },
+  {
+    "recipe_id": 17572, "recipe_name": "Purification Potion", "crafted_quantity": 1,
+    "source_url": "https://nether.wowhead.com/tooltip/spell/17572?dataEnv=16&locale=0",
+    "item": {"item_id": 13462, "name": "Purification Potion", "sell_price": 750},
+    "reagents": [{"item_id": 13467, "name": "Icecap", "quantity": 2}, {"item_id": 13466, "name": "Plaguebloom", "quantity": 2}, {"item_id": 8925, "name": "Crystal Vial", "quantity": 1}]
+  },
+  {
+    "recipe_id": 24366, "recipe_name": "Greater Dreamless Sleep Potion", "crafted_quantity": 1,
+    "source_url": "https://nether.wowhead.com/tooltip/spell/24366?dataEnv=16&locale=0",
+    "item": {"item_id": 20002, "name": "Greater Dreamless Sleep Potion", "sell_price": 1000},
+    "reagents": [{"item_id": 13463, "name": "Dreamfoil", "quantity": 2}, {"item_id": 13464, "name": "Golden Sansam", "quantity": 1}, {"item_id": 8925, "name": "Crystal Vial", "quantity": 1}]
+  },
+  {
+    "recipe_id": 24365, "recipe_name": "Mageblood Elixir", "crafted_quantity": 1,
+    "source_url": "https://nether.wowhead.com/tooltip/spell/24365?dataEnv=16&locale=0",
+    "item": {"item_id": 20007, "name": "Mageblood Elixir", "sell_price": 1000},
+    "reagents": [{"item_id": 13463, "name": "Dreamfoil", "quantity": 1}, {"item_id": 13466, "name": "Plaguebloom", "quantity": 2}, {"item_id": 8925, "name": "Crystal Vial", "quantity": 1}]
+  },
+  {
+    "recipe_id": 11459, "recipe_name": "Philosopher's Stone", "crafted_quantity": 1,
+    "source_url": "https://nether.wowhead.com/tooltip/spell/11459?dataEnv=16&locale=0",
+    "item": {"item_id": 9149, "name": "Philosopher's Stone", "sell_price": 250, "auctionable": false},
+    "reagents": [{"item_id": 3575, "name": "Iron Bar", "quantity": 4}, {"item_id": 9262, "name": "Black Vitriol", "quantity": 1}, {"item_id": 8831, "name": "Purple Lotus", "quantity": 4}, {"item_id": 4625, "name": "Firebloom", "quantity": 4}]
+  },
+  {
+    "recipe_id": 11452, "recipe_name": "Restorative Potion", "crafted_quantity": 1,
+    "source_url": "https://nether.wowhead.com/tooltip/spell/11452?dataEnv=16&locale=0",
+    "item": {"item_id": 9030, "name": "Restorative Potion", "sell_price": 200},
+    "reagents": [{"item_id": 7067, "name": "Elemental Earth", "quantity": 1}, {"item_id": 3821, "name": "Goldthorn", "quantity": 1}, {"item_id": 8925, "name": "Crystal Vial", "quantity": 1}]
+  },
+  {
+    "recipe_id": 3174, "recipe_name": "Potion of Poison Cleansing", "crafted_quantity": 1,
+    "source_url": "https://nether.wowhead.com/tooltip/spell/3174?dataEnv=16&locale=0",
+    "item": {"item_id": 3386, "name": "Potion of Poison Cleansing", "sell_price": 35},
+    "reagents": [{"item_id": 1288, "name": "Large Venom Sac", "quantity": 1}, {"item_id": 2453, "name": "Bruiseweed", "quantity": 1}, {"item_id": 3372, "name": "Leaded Vial", "quantity": 1}]
+  },
+  {
+    "recipe_id": 17579, "recipe_name": "Greater Holy Protection Potion", "crafted_quantity": 1,
+    "source_url": "https://nether.wowhead.com/tooltip/spell/17579?dataEnv=16&locale=0",
+    "item": {"item_id": 13460, "name": "Greater Holy Protection Potion", "sell_price": 750},
+    "reagents": [{"item_id": 7069, "name": "Elemental Air", "quantity": 1}, {"item_id": 13463, "name": "Dreamfoil", "quantity": 1}, {"item_id": 8925, "name": "Crystal Vial", "quantity": 1}]
+  }
+]

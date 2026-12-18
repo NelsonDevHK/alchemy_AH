@@ -1,0 +1,191 @@
+import argparse
+import logging
+import os
+import time
+from datetime import datetime, timezone
+
+import httpx
+from catalog import category, recipe_ingredients
+from db import connection, execute, init_db
+
+
+log = logging.getLogger("collector")
+BASE_URL = "https://forever-ah.com"
+PAGE_SIZE = 200
+
+
+def parse_time(value: str) -> datetime:
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("Provider timestamp has no timezone")
+    return parsed.astimezone(timezone.utc)
+
+
+class Provider:
+    def __init__(self) -> None:
+        self.client = httpx.Client(base_url=BASE_URL, timeout=30, headers={"User-Agent": "WoWAHMarketDashboard/1.0"})
+        self.next_request = 0.0
+
+    def request(self, path: str, params: dict | None = None) -> httpx.Response:
+        time.sleep(max(0, self.next_request - time.monotonic()))
+        self.next_request = time.monotonic() + 1.1
+        response = self.client.get(path, params=params)
+        response.raise_for_status()
+        return response
+
+    def get(self, path: str, params: dict) -> dict:
+        return self.request(path, params).json()
+
+    def close(self) -> None:
+        self.client.close()
+
+
+def fetch_market(provider: Provider, house_key: int, ingredient_ids: set[int]) -> tuple[dict, list[dict]]:
+    rows = []
+    house = None
+    snapshot = None
+    for item_class in (0, 7):
+        offset = 0
+        while True:
+            data = provider.get(
+                f"/v1/houses/{house_key}/market",
+                {"class": item_class, "limit": PAGE_SIZE, "offset": offset},
+            )
+            if data["house"]["region"] != "us" or data["house"]["house_type"] != "real":
+                raise ValueError(f"House {house_key} is not a US individual house")
+            if house is None:
+                house = data["house"]
+                snapshot = data["as_of"]
+            if data["as_of"] != snapshot or data["house"]["house_key"] != house_key:
+                raise ValueError("Provider snapshot changed during pagination; retry next run")
+            page = data["rows"]
+            for entry in page:
+                item = entry["item"]
+                if category(item) is None:
+                    continue
+                current = entry.get("current")
+                if item["item_id"] in ingredient_ids and (
+                        not current or parse_time(current["ts"]) != parse_time(snapshot)):
+                    continue
+                rows.append(entry)
+            offset += len(page)
+            if offset >= data["total"]:
+                break
+            if not page:
+                raise ValueError("Provider returned an incomplete market page")
+    if house is None or not snapshot:
+        raise ValueError("Provider returned no market snapshot timestamp")
+    seen = {entry["item"]["item_id"] for entry in rows}
+    ids = sorted(ingredient_ids - seen)
+    for start in range(0, len(ids), 100):
+        batch = set(ids[start:start + 100])
+        offset = 0
+        total = None
+        while True:
+            data = provider.get(f"/v1/houses/{house_key}/market",
+                                {"ids": ",".join(map(str, sorted(batch))), "limit": PAGE_SIZE, "offset": offset})
+            if (data["house"]["region"] != "us" or data["house"]["house_type"] != "real" or
+                    data["house"]["house_key"] != house_key or data["as_of"] != snapshot):
+                raise ValueError("Provider returned an inconsistent ingredient snapshot")
+            page = data["rows"]
+            page_total = data["total"]
+            if (not isinstance(page, list) or not isinstance(page_total, int) or isinstance(page_total, bool) or
+                    page_total < 0 or (total is not None and total != page_total) or
+                    offset + len(page) > page_total or (not page and offset < page_total)):
+                raise ValueError("Provider returned an incomplete ingredient page")
+            total = page_total
+            for entry in page:
+                item_id = entry["item"]["item_id"]
+                if item_id not in batch or item_id in seen:
+                    raise ValueError("Provider returned a duplicate or unexpected ingredient")
+                seen.add(item_id)
+                current = entry.get("current")
+                if current and parse_time(current["ts"]) == parse_time(snapshot):
+                    rows.append(entry)
+            offset += len(page)
+            if offset == total:
+                break
+    house["_snapshot"] = snapshot
+    return house, rows
+
+
+def save_market(house: dict, rows: list[dict], ingredient_ids: set[int] | None = None) -> int:
+    inserted = 0
+    with connection() as db:
+        house_key = house["house_key"]
+        snapshot_at = parse_time(house["_snapshot"]).isoformat()
+        execute(db, """INSERT INTO houses (key, house_id, name, snapshot_at) VALUES (?, ?, ?, ?)
+            ON CONFLICT (key) DO UPDATE SET house_id=excluded.house_id,
+            name=excluded.name, snapshot_at=excluded.snapshot_at""",
+            (house_key, house["house_id"], house["name"], snapshot_at))
+        for entry in rows:
+            raw = entry["item"]
+            current = entry.get("current")
+            item_category = category(raw) or ("ingredient" if ingredient_ids is not None and
+                                               raw["item_id"] in ingredient_ids else None)
+            if not current or item_category is None:
+                continue
+            item_id = raw["item_id"]
+            execute(db, """INSERT INTO items (id, name, category, vendor_sell) VALUES (?, ?, ?, ?)
+                ON CONFLICT (id) DO UPDATE SET name=excluded.name, category=excluded.category,
+                vendor_sell=excluded.vendor_sell""", (item_id, raw["name"], item_category, raw.get("sell_price")))
+            execute(db, """INSERT INTO market_presence (house_key, item_id, seen_at) VALUES (?, ?, ?)
+                ON CONFLICT (house_key, item_id) DO UPDATE SET seen_at=excluded.seen_at""",
+                (house_key, item_id, snapshot_at))
+            observed = parse_time(current["ts"]).isoformat()
+            stats = entry.get("stats") or {}
+            cursor = execute(db, """INSERT INTO observations
+                (house_key, item_id, observed_at, min_unit, median_unit, quantity, listings, sold_per_day, change_pct)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (house_key, item_id, observed_at) DO NOTHING""",
+                (house_key, item_id, observed, current.get("min_unit"), current.get("median_unit"),
+                 current.get("quantity"), current.get("listings"), stats.get("sold_per_day"),
+                 entry.get("median_change_pct")))
+            inserted += cursor.rowcount
+        execute(db, "INSERT INTO collection_runs (house_key, finished_at, status) VALUES (?, ?, ?)",
+                (house_key, datetime.now(timezone.utc).isoformat(), "ok"))
+    return inserted
+
+
+def collect_once(keys: list[int]) -> bool:
+    provider = Provider()
+    ok = True
+    try:
+        for key in keys:
+            try:
+                ingredient_ids = set(recipe_ingredients())
+                house, rows = fetch_market(provider, key, ingredient_ids)
+                count = save_market(house, rows, ingredient_ids)
+                log.info("House %s: saved %s new observations from %s matching items", key, count, len(rows))
+            except (httpx.HTTPError, OSError, ValueError, KeyError, TypeError) as exc:
+                ok = False
+                log.exception("House %s collection failed", key)
+                with connection() as db:
+                    execute(db, "INSERT INTO collection_runs (house_key, finished_at, status, message) VALUES (?, ?, ?, ?)",
+                            (key, datetime.now(timezone.utc).isoformat(), "error", str(exc)[:500]))
+    finally:
+        provider.close()
+    return ok
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Fetch Forever AH snapshots")
+    parser.add_argument("--loop", action="store_true", help="Repeat every hour for local use")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    keys = [int(value.strip()) for value in os.environ.get("HOUSE_KEYS", "2").split(",") if value.strip()]
+    if not keys or any(key <= 0 for key in keys):
+        raise ValueError("HOUSE_KEYS must contain positive provider house keys")
+    init_db()
+    while True:
+        start = time.monotonic()
+        success = collect_once(keys)
+        if not args.loop:
+            if not success:
+                raise SystemExit(1)
+            return
+        time.sleep(max(0, 3600 - (time.monotonic() - start)))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,5069 @@
+{
+  "source": "Forever AH and individually verified Wowhead Forever tooltips",
+  "source_house": 2,
+  "source_as_of": "2026-12-18T14:32:19Z",
+  "generated_at": "2026-12-18T16:03:39.783812+00:00",
+  "rows": [
+    {
+      "recipe_id": 58410,
+      "recipe_name": "Flask of Natural Accuracy",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 274273,
+        "name": "Flask of Natural Accuracy",
+        "sell_price": 5000,
+        "name_zh": "自然精度精煉藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 248821,
+          "name": "Demonsage",
+          "quantity": 12,
+          "name_zh": "魔鼠草"
+        },
+        {
+          "item_id": 248822,
+          "name": "Death Lotus",
+          "quantity": 1,
+          "name_zh": "死亡蓮花"
+        },
+        {
+          "item_id": 13464,
+          "name": "Golden Sansam",
+          "quantity": 9,
+          "name_zh": "黃金蔘"
+        },
+        {
+          "item_id": 18256,
+          "name": "Imbued Vial",
+          "quantity": 1,
+          "name_zh": "灌魔之瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 58411,
+      "recipe_name": "Flask of Natural Aggression",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 274274,
+        "name": "Flask of Natural Aggression",
+        "sell_price": 5000,
+        "name_zh": "自然侵略精煉藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 248821,
+          "name": "Demonsage",
+          "quantity": 18,
+          "name_zh": "魔鼠草"
+        },
+        {
+          "item_id": 248822,
+          "name": "Death Lotus",
+          "quantity": 1,
+          "name_zh": "死亡蓮花"
+        },
+        {
+          "item_id": 13465,
+          "name": "Mountain Silversage",
+          "quantity": 6,
+          "name_zh": "山鼠草"
+        },
+        {
+          "item_id": 18256,
+          "name": "Imbued Vial",
+          "quantity": 1,
+          "name_zh": "灌魔之瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 58412,
+      "recipe_name": "Flask of Natural Precision",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 274275,
+        "name": "Flask of Natural Precision",
+        "sell_price": 5000,
+        "name_zh": "自然精準精煉藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 248823,
+          "name": "Marefoil",
+          "quantity": 12,
+          "name_zh": "惡夢葉草"
+        },
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 9,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 248822,
+          "name": "Death Lotus",
+          "quantity": 1,
+          "name_zh": "死亡蓮花"
+        },
+        {
+          "item_id": 18256,
+          "name": "Imbued Vial",
+          "quantity": 1,
+          "name_zh": "灌魔之瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54658,
+      "recipe_name": "Greater Spellblasting Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250935,
+        "name": "Greater Spellblasting Potion",
+        "sell_price": 1,
+        "name_zh": "強效法爆藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3356,
+          "name": "Kingsblood",
+          "quantity": 2,
+          "name_zh": "皇血草"
+        },
+        {
+          "item_id": 3818,
+          "name": "Fadeleaf",
+          "quantity": 1,
+          "name_zh": "枯葉草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54663,
+      "recipe_name": "Frenzy Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250940,
+        "name": "Frenzy Potion",
+        "sell_price": 1,
+        "name_zh": "狂亂藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3818,
+          "name": "Fadeleaf",
+          "quantity": 2,
+          "name_zh": "枯葉草"
+        },
+        {
+          "item_id": 2450,
+          "name": "Briarthorn",
+          "quantity": 2,
+          "name_zh": "石南草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54657,
+      "recipe_name": "Spellblasting Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250934,
+        "name": "Spellblasting Potion",
+        "sell_price": 25,
+        "name_zh": "法爆藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3369,
+          "name": "Grave Moss",
+          "quantity": 1,
+          "name_zh": "墓地苔"
+        },
+        {
+          "item_id": 3355,
+          "name": "Wild Steelbloom",
+          "quantity": 1,
+          "name_zh": "野鋼花"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54198,
+      "recipe_name": "Discolored Healing Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 247240,
+        "name": "Discolored Healing Potion",
+        "sell_price": 75,
+        "name_zh": "透明治療藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 2453,
+          "name": "Bruiseweed",
+          "quantity": 1,
+          "name_zh": "跌打草"
+        },
+        {
+          "item_id": 730,
+          "name": "Murloc Eye",
+          "quantity": 1,
+          "name_zh": "魚人的眼球"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54559,
+      "recipe_name": "Elixir of Lesser Intellect",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250353,
+        "name": "Elixir of Lesser Intellect",
+        "sell_price": 50,
+        "name_zh": "次級智力藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3356,
+          "name": "Kingsblood",
+          "quantity": 3,
+          "name_zh": "皇血草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54538,
+      "recipe_name": "Lesser Cleric's Elixir",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250331,
+        "name": "Lesser Cleric's Elixir",
+        "sell_price": 50,
+        "name_zh": "次級教士藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3356,
+          "name": "Kingsblood",
+          "quantity": 2,
+          "name_zh": "皇血草"
+        },
+        {
+          "item_id": 3357,
+          "name": "Liferoot",
+          "quantity": 2,
+          "name_zh": "活根草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54552,
+      "recipe_name": "Elixir of Lesser Spirit",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250345,
+        "name": "Elixir of Lesser Spirit",
+        "sell_price": 50,
+        "name_zh": "次級精神藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3355,
+          "name": "Wild Steelbloom",
+          "quantity": 2,
+          "name_zh": "野鋼花"
+        },
+        {
+          "item_id": 785,
+          "name": "Mageroyal",
+          "quantity": 1,
+          "name_zh": "魔皇草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 5996,
+      "recipe_name": "Draught of Water Walking",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 8827,
+        "name": "Draught of Water Walking",
+        "sell_price": 125,
+        "name_zh": "水上行走藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 6370,
+          "name": "Blackmouth Oil",
+          "quantity": 1,
+          "name_zh": "黑口魚油"
+        },
+        {
+          "item_id": 3357,
+          "name": "Liferoot",
+          "quantity": 1,
+          "name_zh": "活根草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 4570,
+      "recipe_name": "Elixir of Giant Growth",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 6662,
+        "name": "Elixir of Giant Growth",
+        "sell_price": 95,
+        "name_zh": "增長藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 6522,
+          "name": "Deviate Fish",
+          "quantity": 1,
+          "name_zh": "變異魚"
+        },
+        {
+          "item_id": 2449,
+          "name": "Earthroot",
+          "quantity": 1,
+          "name_zh": "地根草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9936,
+      "recipe_name": "Stonescale Oil",
+      "crafted_quantity": 2,
+      "item": {
+        "item_id": 13423,
+        "name": "Stonescale Oil",
+        "sell_price": 125,
+        "name_zh": "石鱗魚油"
+      },
+      "reagents": [
+        {
+          "item_id": 13422,
+          "name": "Stonescale Eel",
+          "quantity": 1,
+          "name_zh": "石鱗鰻"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54551,
+      "recipe_name": "Elixir of Minor Spirit",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250344,
+        "name": "Elixir of Minor Spirit",
+        "sell_price": 25,
+        "name_zh": "初級精神藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 2449,
+          "name": "Earthroot",
+          "quantity": 2,
+          "name_zh": "地根草"
+        },
+        {
+          "item_id": 2447,
+          "name": "Peacebloom",
+          "quantity": 1,
+          "name_zh": "寧神花"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54556,
+      "recipe_name": "Elixir of Strength",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250349,
+        "name": "Elixir of Strength",
+        "sell_price": 75,
+        "name_zh": "力量藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3821,
+          "name": "Goldthorn",
+          "quantity": 1,
+          "name_zh": "金棘草"
+        },
+        {
+          "item_id": 3355,
+          "name": "Wild Steelbloom",
+          "quantity": 3,
+          "name_zh": "野鋼花"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9977,
+      "recipe_name": "Flask of Petrification",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13506,
+        "name": "Flask of Petrification",
+        "sell_price": 5000,
+        "name_zh": "石化精煉藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 13468,
+          "name": "Black Lotus",
+          "quantity": 1,
+          "name_zh": "黑蓮花"
+        },
+        {
+          "item_id": 13465,
+          "name": "Mountain Silversage",
+          "quantity": 10,
+          "name_zh": "山鼠草"
+        },
+        {
+          "item_id": 13423,
+          "name": "Stonescale Oil",
+          "quantity": 30,
+          "name_zh": "石鱗魚油"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54199,
+      "recipe_name": "Greater Discolored Healing Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 247241,
+        "name": "Greater Discolored Healing Potion",
+        "sell_price": 125,
+        "name_zh": "強效透明治療藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3356,
+          "name": "Kingsblood",
+          "quantity": 1,
+          "name_zh": "皇血草"
+        },
+        {
+          "item_id": 730,
+          "name": "Murloc Eye",
+          "quantity": 1,
+          "name_zh": "魚人的眼球"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54211,
+      "recipe_name": "Elixir of Minor Force",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 247755,
+        "name": "Elixir of Minor Force",
+        "sell_price": 25,
+        "name_zh": "初級原力藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 765,
+          "name": "Silverleaf",
+          "quantity": 1,
+          "name_zh": "銀葉草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6006,
+      "recipe_name": "Wildvine Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 9144,
+        "name": "Wildvine Potion",
+        "sell_price": 250,
+        "name_zh": "野葡萄藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8831,
+          "name": "Purple Lotus",
+          "quantity": 1,
+          "name_zh": "紫蓮花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        },
+        {
+          "item_id": 8153,
+          "name": "Wildvine",
+          "quantity": 1,
+          "name_zh": "野葡萄藤"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54656,
+      "recipe_name": "Lesser Spellblasting Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250933,
+        "name": "Lesser Spellblasting Potion",
+        "sell_price": 25,
+        "name_zh": "次級法爆藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 785,
+          "name": "Mageroyal",
+          "quantity": 1,
+          "name_zh": "魔皇草"
+        },
+        {
+          "item_id": 765,
+          "name": "Silverleaf",
+          "quantity": 2,
+          "name_zh": "銀葉草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54655,
+      "recipe_name": "Minor Spellblasting Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250932,
+        "name": "Minor Spellblasting Potion",
+        "sell_price": 1,
+        "name_zh": "初級法爆藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 2447,
+          "name": "Peacebloom",
+          "quantity": 1,
+          "name_zh": "寧神花"
+        },
+        {
+          "item_id": 765,
+          "name": "Silverleaf",
+          "quantity": 1,
+          "name_zh": "銀葉草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6004,
+      "recipe_name": "Goblin Rocket Fuel",
+      "crafted_quantity": 2,
+      "item": {
+        "item_id": 9061,
+        "name": "Goblin Rocket Fuel",
+        "sell_price": 250,
+        "name_zh": "哥布林火箭燃油"
+      },
+      "reagents": [
+        {
+          "item_id": 4625,
+          "name": "Firebloom",
+          "quantity": 1,
+          "name_zh": "火焰花"
+        },
+        {
+          "item_id": 9260,
+          "name": "Volatile Rum",
+          "quantity": 1,
+          "name_zh": "烈性朗姆酒"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54210,
+      "recipe_name": "Minor Arcane Elixir",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 247754,
+        "name": "Minor Arcane Elixir",
+        "sell_price": 5,
+        "name_zh": "初級秘法藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 2447,
+          "name": "Peacebloom",
+          "quantity": 1,
+          "name_zh": "寧神花"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1933,
+      "recipe_name": "Elixir of Lesser Fortitude",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 3825,
+        "name": "Elixir of Lesser Fortitude",
+        "sell_price": 110,
+        "name_zh": "次級堅韌藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3821,
+          "name": "Goldthorn",
+          "quantity": 1,
+          "name_zh": "金棘草"
+        },
+        {
+          "item_id": 3355,
+          "name": "Wild Steelbloom",
+          "quantity": 1,
+          "name_zh": "野鋼花"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 52646,
+      "recipe_name": "Mana Well",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 279956,
+        "name": "Mana Well",
+        "sell_price": 0,
+        "name_zh": "法力井"
+      },
+      "reagents": [
+        {
+          "item_id": 2447,
+          "name": "Peacebloom",
+          "quantity": 1,
+          "name_zh": "寧神花"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1934,
+      "recipe_name": "Troll's Blood Elixir",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 3826,
+        "name": "Troll's Blood Elixir",
+        "sell_price": 105,
+        "name_zh": "食人妖之血藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3357,
+          "name": "Liferoot",
+          "quantity": 1,
+          "name_zh": "活根草"
+        },
+        {
+          "item_id": 2453,
+          "name": "Bruiseweed",
+          "quantity": 1,
+          "name_zh": "跌打草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1931,
+      "recipe_name": "Lesser Invisibility Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 3823,
+        "name": "Lesser Invisibility Potion",
+        "sell_price": 100,
+        "name_zh": "次級隱形藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3818,
+          "name": "Fadeleaf",
+          "quantity": 1,
+          "name_zh": "枯葉草"
+        },
+        {
+          "item_id": 3355,
+          "name": "Wild Steelbloom",
+          "quantity": 1,
+          "name_zh": "野鋼花"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54546,
+      "recipe_name": "Minor Mageblood Elixir",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250339,
+        "name": "Minor Mageblood Elixir",
+        "sell_price": 25,
+        "name_zh": "初級法師之血藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 785,
+          "name": "Mageroyal",
+          "quantity": 2,
+          "name_zh": "魔皇草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 4393,
+      "recipe_name": "Blackmouth Oil",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 6370,
+        "name": "Blackmouth Oil",
+        "sell_price": 10,
+        "name_zh": "黑口魚油"
+      },
+      "reagents": [
+        {
+          "item_id": 6358,
+          "name": "Oily Blackmouth",
+          "quantity": 2,
+          "name_zh": "黑口魚"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1378,
+      "recipe_name": "Elixir of Minor Strength",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 2454,
+        "name": "Elixir of Minor Strength",
+        "sell_price": 20,
+        "name_zh": "初級力量藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 2449,
+          "name": "Earthroot",
+          "quantity": 1,
+          "name_zh": "地根草"
+        },
+        {
+          "item_id": 765,
+          "name": "Silverleaf",
+          "quantity": 1,
+          "name_zh": "銀葉草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54661,
+      "recipe_name": "Minor Frenzy Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250938,
+        "name": "Minor Frenzy Potion",
+        "sell_price": 1,
+        "name_zh": "初級狂亂藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 2449,
+          "name": "Earthroot",
+          "quantity": 1,
+          "name_zh": "地根草"
+        },
+        {
+          "item_id": 765,
+          "name": "Silverleaf",
+          "quantity": 1,
+          "name_zh": "銀葉草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1820,
+      "recipe_name": "Elixir of Lesser Defense",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 3389,
+        "name": "Elixir of Lesser Defense",
+        "sell_price": 40,
+        "name_zh": "次級防禦藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3820,
+          "name": "Stranglekelp",
+          "quantity": 1,
+          "name_zh": "荊棘藻"
+        },
+        {
+          "item_id": 3355,
+          "name": "Wild Steelbloom",
+          "quantity": 1,
+          "name_zh": "野鋼花"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54537,
+      "recipe_name": "Minor Cleric's Elixir",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250330,
+        "name": "Minor Cleric's Elixir",
+        "sell_price": 25,
+        "name_zh": "初級教士藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 785,
+          "name": "Mageroyal",
+          "quantity": 2,
+          "name_zh": "魔皇草"
+        },
+        {
+          "item_id": 2453,
+          "name": "Bruiseweed",
+          "quantity": 1,
+          "name_zh": "跌打草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1821,
+      "recipe_name": "Elixir of Lesser Agility",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 3390,
+        "name": "Elixir of Lesser Agility",
+        "sell_price": 35,
+        "name_zh": "次級敏捷藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 2452,
+          "name": "Swiftthistle",
+          "quantity": 1,
+          "name_zh": "雨燕草"
+        },
+        {
+          "item_id": 3355,
+          "name": "Wild Steelbloom",
+          "quantity": 1,
+          "name_zh": "野鋼花"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54455,
+      "recipe_name": "Viridian Dye",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 249431,
+        "name": "Viridian Dye",
+        "sell_price": 375,
+        "name_zh": "翠綠染料"
+      },
+      "reagents": [
+        {
+          "item_id": 249274,
+          "name": "Stranglevine",
+          "quantity": 2,
+          "name_zh": "窒息藤蔓"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1822,
+      "recipe_name": "Elixir of Ogre Strength",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 3391,
+        "name": "Elixir of Ogre Strength",
+        "sell_price": 20,
+        "name_zh": "巨魔之力藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3356,
+          "name": "Kingsblood",
+          "quantity": 1,
+          "name_zh": "皇血草"
+        },
+        {
+          "item_id": 2449,
+          "name": "Earthroot",
+          "quantity": 1,
+          "name_zh": "地根草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1833,
+      "recipe_name": "Elixir of Minor Agility",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 2457,
+        "name": "Elixir of Minor Agility",
+        "sell_price": 15,
+        "name_zh": "初級敏捷藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 2452,
+          "name": "Swiftthistle",
+          "quantity": 1,
+          "name_zh": "雨燕草"
+        },
+        {
+          "item_id": 765,
+          "name": "Silverleaf",
+          "quantity": 1,
+          "name_zh": "銀葉草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54662,
+      "recipe_name": "Lesser Frenzy Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250939,
+        "name": "Lesser Frenzy Potion",
+        "sell_price": 1,
+        "name_zh": "次級狂亂藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 2450,
+          "name": "Briarthorn",
+          "quantity": 1,
+          "name_zh": "石南草"
+        },
+        {
+          "item_id": 2449,
+          "name": "Earthroot",
+          "quantity": 2,
+          "name_zh": "地根草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54667,
+      "recipe_name": "Minor Mender's Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250944,
+        "name": "Minor Mender's Potion",
+        "sell_price": 1,
+        "name_zh": "初級治癒者藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 785,
+          "name": "Mageroyal",
+          "quantity": 2,
+          "name_zh": "魔皇草"
+        },
+        {
+          "item_id": 2453,
+          "name": "Bruiseweed",
+          "quantity": 1,
+          "name_zh": "跌打草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 52729,
+      "recipe_name": "Major Discolored Healing Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 241650,
+        "name": "Major Discolored Healing Potion",
+        "sell_price": 25,
+        "name_zh": "極效透明治療藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 13466,
+          "name": "Plaguebloom",
+          "quantity": 1,
+          "name_zh": "瘟疫花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        },
+        {
+          "item_id": 730,
+          "name": "Murloc Eye",
+          "quantity": 1,
+          "name_zh": "魚人的眼球"
+        }
+      ]
+    },
+    {
+      "recipe_id": 4178,
+      "recipe_name": "Elixir of Minor Defense",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 5997,
+        "name": "Elixir of Minor Defense",
+        "sell_price": 5,
+        "name_zh": "初級防禦藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 2447,
+          "name": "Peacebloom",
+          "quantity": 1,
+          "name_zh": "寧神花"
+        },
+        {
+          "item_id": 765,
+          "name": "Silverleaf",
+          "quantity": 1,
+          "name_zh": "銀葉草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 2907,
+      "recipe_name": "Minor Discolored Healing Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 4596,
+        "name": "Minor Discolored Healing Potion",
+        "sell_price": 25,
+        "name_zh": "初級透明治療藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 730,
+          "name": "Murloc Eye",
+          "quantity": 1,
+          "name_zh": "魚人的眼球"
+        },
+        {
+          "item_id": 2447,
+          "name": "Peacebloom",
+          "quantity": 1,
+          "name_zh": "寧神花"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 57006,
+      "recipe_name": "Fermenter",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 279970,
+        "name": "Fermenter",
+        "sell_price": 0,
+        "name_zh": "發酵罐"
+      },
+      "reagents": [
+        {
+          "item_id": 2452,
+          "name": "Swiftthistle",
+          "quantity": 1,
+          "name_zh": "雨燕草"
+        },
+        {
+          "item_id": 3356,
+          "name": "Kingsblood",
+          "quantity": 1,
+          "name_zh": "皇血草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1832,
+      "recipe_name": "Minor Troll's Blood Elixir",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 3382,
+        "name": "Minor Troll's Blood Elixir",
+        "sell_price": 10,
+        "name_zh": "初級食人妖之血藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 2449,
+          "name": "Earthroot",
+          "quantity": 2,
+          "name_zh": "地根草"
+        },
+        {
+          "item_id": 2447,
+          "name": "Peacebloom",
+          "quantity": 1,
+          "name_zh": "寧神花"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1379,
+      "recipe_name": "Minor Mana Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 2455,
+        "name": "Minor Mana Potion",
+        "sell_price": 10,
+        "name_zh": "初級法力藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 785,
+          "name": "Mageroyal",
+          "quantity": 1,
+          "name_zh": "魔皇草"
+        },
+        {
+          "item_id": 2447,
+          "name": "Peacebloom",
+          "quantity": 1,
+          "name_zh": "寧神花"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9951,
+      "recipe_name": "Greater Stoneshield Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13455,
+        "name": "Greater Stoneshield Potion",
+        "sell_price": 750,
+        "name_zh": "強效石盾藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 10620,
+          "name": "Thorium Ore",
+          "quantity": 1,
+          "name_zh": "瑟銀礦石"
+        },
+        {
+          "item_id": 13423,
+          "name": "Stonescale Oil",
+          "quantity": 3,
+          "name_zh": "石鱗魚油"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54197,
+      "recipe_name": "Lesser Discolored Healing Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 247239,
+        "name": "Lesser Discolored Healing Potion",
+        "sell_price": 25,
+        "name_zh": "次級透明治療藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 2450,
+          "name": "Briarthorn",
+          "quantity": 1,
+          "name_zh": "石南草"
+        },
+        {
+          "item_id": 730,
+          "name": "Murloc Eye",
+          "quantity": 1,
+          "name_zh": "魚人的眼球"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 4213,
+      "recipe_name": "Shadow Protection Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 6048,
+        "name": "Shadow Protection Potion",
+        "sell_price": 100,
+        "name_zh": "暗影防護藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3369,
+          "name": "Grave Moss",
+          "quantity": 1,
+          "name_zh": "墓地苔"
+        },
+        {
+          "item_id": 3356,
+          "name": "Kingsblood",
+          "quantity": 1,
+          "name_zh": "皇血草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 4007,
+      "recipe_name": "Rage Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 5631,
+        "name": "Rage Potion",
+        "sell_price": 30,
+        "name_zh": "怒氣藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 2450,
+          "name": "Briarthorn",
+          "quantity": 1,
+          "name_zh": "石南草"
+        },
+        {
+          "item_id": 5635,
+          "name": "Sharp Claw",
+          "quantity": 1,
+          "name_zh": "鋒利的爪子"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1382,
+      "recipe_name": "Elixir of Minor Fortitude",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 2458,
+        "name": "Elixir of Minor Fortitude",
+        "sell_price": 15,
+        "name_zh": "初級堅韌藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 2449,
+          "name": "Earthroot",
+          "quantity": 2,
+          "name_zh": "地根草"
+        },
+        {
+          "item_id": 2447,
+          "name": "Peacebloom",
+          "quantity": 1,
+          "name_zh": "寧神花"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1932,
+      "recipe_name": "Shadow Oil",
+      "crafted_quantity": 2,
+      "item": {
+        "item_id": 3824,
+        "name": "Shadow Oil",
+        "sell_price": 150,
+        "name_zh": "暗影之油"
+      },
+      "reagents": [
+        {
+          "item_id": 3369,
+          "name": "Grave Moss",
+          "quantity": 4,
+          "name_zh": "墓地苔"
+        },
+        {
+          "item_id": 3818,
+          "name": "Fadeleaf",
+          "quantity": 4,
+          "name_zh": "枯葉草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 5997,
+      "recipe_name": "Elixir of Agility",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 8949,
+        "name": "Elixir of Agility",
+        "sell_price": 200,
+        "name_zh": "敏捷藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3821,
+          "name": "Goldthorn",
+          "quantity": 1,
+          "name_zh": "金棘草"
+        },
+        {
+          "item_id": 3820,
+          "name": "Stranglekelp",
+          "quantity": 1,
+          "name_zh": "荊棘藻"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 4396,
+      "recipe_name": "Elixir of Fire Power",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 6373,
+        "name": "Elixir of Fire Power",
+        "sell_price": 35,
+        "name_zh": "火焰之力藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3356,
+          "name": "Kingsblood",
+          "quantity": 1,
+          "name_zh": "皇血草"
+        },
+        {
+          "item_id": 6371,
+          "name": "Fire Oil",
+          "quantity": 2,
+          "name_zh": "火焰之油"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1380,
+      "recipe_name": "Minor Rejuvenation Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 2456,
+        "name": "Minor Rejuvenation Potion",
+        "sell_price": 15,
+        "name_zh": "初級活力藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 785,
+          "name": "Mageroyal",
+          "quantity": 2,
+          "name_zh": "魔皇草"
+        },
+        {
+          "item_id": 2447,
+          "name": "Peacebloom",
+          "quantity": 1,
+          "name_zh": "寧神花"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1819,
+      "recipe_name": "Lesser Troll's Blood Elixir",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 3388,
+        "name": "Lesser Troll's Blood Elixir",
+        "sell_price": 40,
+        "name_zh": "次級食人妖之血藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 2450,
+          "name": "Briarthorn",
+          "quantity": 2,
+          "name_zh": "石南草"
+        },
+        {
+          "item_id": 2453,
+          "name": "Bruiseweed",
+          "quantity": 2,
+          "name_zh": "跌打草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 5998,
+      "recipe_name": "Elixir of Defense",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 8951,
+        "name": "Elixir of Defense",
+        "sell_price": 200,
+        "name_zh": "防禦藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3821,
+          "name": "Goldthorn",
+          "quantity": 1,
+          "name_zh": "金棘草"
+        },
+        {
+          "item_id": 3355,
+          "name": "Wild Steelbloom",
+          "quantity": 1,
+          "name_zh": "野鋼花"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54200,
+      "recipe_name": "Superior Discolored Healing Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 247242,
+        "name": "Superior Discolored Healing Potion",
+        "sell_price": 250,
+        "name_zh": "超強透明治療藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8838,
+          "name": "Sungrass",
+          "quantity": 1,
+          "name_zh": "太陽草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        },
+        {
+          "item_id": 730,
+          "name": "Murloc Eye",
+          "quantity": 1,
+          "name_zh": "魚人的眼球"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1814,
+      "recipe_name": "Elixir of Wisdom",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 3383,
+        "name": "Elixir of Wisdom",
+        "sell_price": 100,
+        "name_zh": "智慧藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 2450,
+          "name": "Briarthorn",
+          "quantity": 2,
+          "name_zh": "石南草"
+        },
+        {
+          "item_id": 785,
+          "name": "Mageroyal",
+          "quantity": 1,
+          "name_zh": "魔皇草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1816,
+      "recipe_name": "Lesser Mana Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 3385,
+        "name": "Lesser Mana Potion",
+        "sell_price": 30,
+        "name_zh": "次級法力藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3820,
+          "name": "Stranglekelp",
+          "quantity": 1,
+          "name_zh": "荊棘藻"
+        },
+        {
+          "item_id": 785,
+          "name": "Mageroyal",
+          "quantity": 1,
+          "name_zh": "魔皇草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1383,
+      "recipe_name": "Swiftness Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 2459,
+        "name": "Swiftness Potion",
+        "sell_price": 25,
+        "name_zh": "迅捷藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 2452,
+          "name": "Swiftthistle",
+          "quantity": 1,
+          "name_zh": "雨燕草"
+        },
+        {
+          "item_id": 2450,
+          "name": "Briarthorn",
+          "quantity": 1,
+          "name_zh": "石南草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 4004,
+      "recipe_name": "Free Action Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 5634,
+        "name": "Free Action Potion",
+        "sell_price": 75,
+        "name_zh": "自由行動藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 6370,
+          "name": "Blackmouth Oil",
+          "quantity": 2,
+          "name_zh": "黑口魚油"
+        },
+        {
+          "item_id": 3820,
+          "name": "Stranglekelp",
+          "quantity": 1,
+          "name_zh": "荊棘藻"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1815,
+      "recipe_name": "Minor Magic Resistance Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 3384,
+        "name": "Minor Magic Resistance Potion",
+        "sell_price": 20,
+        "name_zh": "初級抗魔藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 785,
+          "name": "Mageroyal",
+          "quantity": 3,
+          "name_zh": "魔皇草"
+        },
+        {
+          "item_id": 3355,
+          "name": "Wild Steelbloom",
+          "quantity": 1,
+          "name_zh": "野鋼花"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54664,
+      "recipe_name": "Greater Frenzy Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250941,
+        "name": "Greater Frenzy Potion",
+        "sell_price": 1,
+        "name_zh": "強效狂亂藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 4625,
+          "name": "Firebloom",
+          "quantity": 3,
+          "name_zh": "火焰花"
+        },
+        {
+          "item_id": 3818,
+          "name": "Fadeleaf",
+          "quantity": 2,
+          "name_zh": "枯葉草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 4006,
+      "recipe_name": "Great Rage Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 5633,
+        "name": "Great Rage Potion",
+        "sell_price": 150,
+        "name_zh": "暴怒藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3356,
+          "name": "Kingsblood",
+          "quantity": 1,
+          "name_zh": "皇血草"
+        },
+        {
+          "item_id": 5637,
+          "name": "Large Fang",
+          "quantity": 1,
+          "name_zh": "大牙齒"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 5999,
+      "recipe_name": "Oil of Immolation",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 8956,
+        "name": "Oil of Immolation",
+        "sell_price": 200,
+        "name_zh": "獻祭之油"
+      },
+      "reagents": [
+        {
+          "item_id": 4625,
+          "name": "Firebloom",
+          "quantity": 1,
+          "name_zh": "火焰花"
+        },
+        {
+          "item_id": 3821,
+          "name": "Goldthorn",
+          "quantity": 1,
+          "name_zh": "金棘草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 4212,
+      "recipe_name": "Nature Protection Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 6052,
+        "name": "Nature Protection Potion",
+        "sell_price": 300,
+        "name_zh": "自然防護藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3357,
+          "name": "Liferoot",
+          "quantity": 1,
+          "name_zh": "活根草"
+        },
+        {
+          "item_id": 3820,
+          "name": "Stranglekelp",
+          "quantity": 1,
+          "name_zh": "荊棘藻"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6002,
+      "recipe_name": "Magic Resistance Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 9036,
+        "name": "Magic Resistance Potion",
+        "sell_price": 20,
+        "name_zh": "抗魔藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8831,
+          "name": "Purple Lotus",
+          "quantity": 1,
+          "name_zh": "紫蓮花"
+        },
+        {
+          "item_id": 3358,
+          "name": "Khadgar's Whisker",
+          "quantity": 1,
+          "name_zh": "卡德加的鬍鬚"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54560,
+      "recipe_name": "Elixir of Intellect",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250354,
+        "name": "Elixir of Intellect",
+        "sell_price": 75,
+        "name_zh": "智力藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3358,
+          "name": "Khadgar's Whisker",
+          "quantity": 3,
+          "name_zh": "卡德加的鬍鬚"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54549,
+      "recipe_name": "Lesser Arcane Elixir",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250342,
+        "name": "Lesser Arcane Elixir",
+        "sell_price": 50,
+        "name_zh": "次級秘法藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3356,
+          "name": "Kingsblood",
+          "quantity": 4,
+          "name_zh": "皇血草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 13146,
+      "recipe_name": "Transmute: Elemental Fire",
+      "crafted_quantity": 3,
+      "item": {
+        "item_id": 7068,
+        "name": "Elemental Fire",
+        "sell_price": 400,
+        "name_zh": "元素火焰"
+      },
+      "reagents": [
+        {
+          "item_id": 7077,
+          "name": "Heart of Fire",
+          "quantity": 1,
+          "name_zh": "火焰之心"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6848,
+      "recipe_name": "Catseye Draught",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 10592,
+        "name": "Catseye Draught",
+        "sell_price": 150,
+        "name_zh": "貓眼藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3821,
+          "name": "Goldthorn",
+          "quantity": 1,
+          "name_zh": "金棘草"
+        },
+        {
+          "item_id": 3818,
+          "name": "Fadeleaf",
+          "quantity": 1,
+          "name_zh": "枯葉草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54547,
+      "recipe_name": "Lesser Mageblood Elixir",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250340,
+        "name": "Lesser Mageblood Elixir",
+        "sell_price": 50,
+        "name_zh": "次級法師之血藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3356,
+          "name": "Kingsblood",
+          "quantity": 3,
+          "name_zh": "皇血草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9942,
+      "recipe_name": "Elixir of Brute Force",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13453,
+        "name": "Elixir of Brute Force",
+        "sell_price": 1250,
+        "name_zh": "蠻力藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 8846,
+          "name": "Gromsblood",
+          "quantity": 2,
+          "name_zh": "格羅姆之血"
+        },
+        {
+          "item_id": 13466,
+          "name": "Plaguebloom",
+          "quantity": 2,
+          "name_zh": "瘟疫花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54541,
+      "recipe_name": "Elixir of Fortitude",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250334,
+        "name": "Elixir of Fortitude",
+        "sell_price": 75,
+        "name_zh": "堅韌藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3821,
+          "name": "Goldthorn",
+          "quantity": 4,
+          "name_zh": "金棘草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54677,
+      "recipe_name": "Potion of Elemental Purging",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250954,
+        "name": "Potion of Elemental Purging",
+        "sell_price": 1,
+        "name_zh": "元素淨化藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3819,
+          "name": "Wintersbite",
+          "quantity": 2,
+          "name_zh": "冬刺草"
+        },
+        {
+          "item_id": 4625,
+          "name": "Firebloom",
+          "quantity": 2,
+          "name_zh": "火焰花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54553,
+      "recipe_name": "Elixir of Spirit",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250346,
+        "name": "Elixir of Spirit",
+        "sell_price": 75,
+        "name_zh": "精神藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3358,
+          "name": "Khadgar's Whisker",
+          "quantity": 3,
+          "name_zh": "卡德加的鬍鬚"
+        },
+        {
+          "item_id": 3356,
+          "name": "Kingsblood",
+          "quantity": 1,
+          "name_zh": "皇血草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1935,
+      "recipe_name": "Mana Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 3827,
+        "name": "Mana Potion",
+        "sell_price": 120,
+        "name_zh": "法力藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3356,
+          "name": "Kingsblood",
+          "quantity": 1,
+          "name_zh": "皇血草"
+        },
+        {
+          "item_id": 3820,
+          "name": "Stranglekelp",
+          "quantity": 1,
+          "name_zh": "荊棘藻"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9959,
+      "recipe_name": "Greater Shadow Protection Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13459,
+        "name": "Greater Shadow Protection Potion",
+        "sell_price": 100,
+        "name_zh": "強效暗影防護藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 1,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 3824,
+          "name": "Shadow Oil",
+          "quantity": 1,
+          "name_zh": "暗影之油"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 4176,
+      "recipe_name": "Draught of Water Breathing",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 5996,
+        "name": "Draught of Water Breathing",
+        "sell_price": 95,
+        "name_zh": "水下呼吸藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 6370,
+          "name": "Blackmouth Oil",
+          "quantity": 2,
+          "name_zh": "黑口魚油"
+        },
+        {
+          "item_id": 3820,
+          "name": "Stranglekelp",
+          "quantity": 1,
+          "name_zh": "荊棘藻"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1937,
+      "recipe_name": "Frost Oil",
+      "crafted_quantity": 2,
+      "item": {
+        "item_id": 3829,
+        "name": "Frost Oil",
+        "sell_price": 150,
+        "name_zh": "冰霜之油"
+      },
+      "reagents": [
+        {
+          "item_id": 3819,
+          "name": "Wintersbite",
+          "quantity": 2,
+          "name_zh": "冬刺草"
+        },
+        {
+          "item_id": 3358,
+          "name": "Khadgar's Whisker",
+          "quantity": 4,
+          "name_zh": "卡德加的鬍鬚"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54454,
+      "recipe_name": "Magenta Dye",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 249430,
+        "name": "Magenta Dye",
+        "sell_price": 250,
+        "name_zh": "洋紅染料"
+      },
+      "reagents": [
+        {
+          "item_id": 249424,
+          "name": "Rosecap",
+          "quantity": 2,
+          "name_zh": "玫瑰冠草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6000,
+      "recipe_name": "Greater Mana Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 6149,
+        "name": "Greater Mana Potion",
+        "sell_price": 120,
+        "name_zh": "強效法力藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3821,
+          "name": "Goldthorn",
+          "quantity": 1,
+          "name_zh": "金棘草"
+        },
+        {
+          "item_id": 3358,
+          "name": "Khadgar's Whisker",
+          "quantity": 1,
+          "name_zh": "卡德加的鬍鬚"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54539,
+      "recipe_name": "Cleric's Elixir",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250332,
+        "name": "Cleric's Elixir",
+        "sell_price": 75,
+        "name_zh": "教士藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3819,
+          "name": "Wintersbite",
+          "quantity": 2,
+          "name_zh": "冬刺草"
+        },
+        {
+          "item_id": 4625,
+          "name": "Firebloom",
+          "quantity": 2,
+          "name_zh": "火焰花"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 1936,
+      "recipe_name": "Draught of Detect Lesser Invisibility",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 3828,
+        "name": "Draught of Detect Lesser Invisibility",
+        "sell_price": 150,
+        "name_zh": "偵測次級隱形藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3818,
+          "name": "Fadeleaf",
+          "quantity": 1,
+          "name_zh": "枯葉草"
+        },
+        {
+          "item_id": 3358,
+          "name": "Khadgar's Whisker",
+          "quantity": 1,
+          "name_zh": "卡德加的鬍鬚"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54659,
+      "recipe_name": "Superior Spellblasting Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250936,
+        "name": "Superior Spellblasting Potion",
+        "sell_price": 1,
+        "name_zh": "超強法爆藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3819,
+          "name": "Wintersbite",
+          "quantity": 2,
+          "name_zh": "冬刺草"
+        },
+        {
+          "item_id": 3358,
+          "name": "Khadgar's Whisker",
+          "quantity": 2,
+          "name_zh": "卡德加的鬍鬚"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 4211,
+      "recipe_name": "Holy Protection Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 6051,
+        "name": "Holy Protection Potion",
+        "sell_price": 62,
+        "name_zh": "神聖防護藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 2452,
+          "name": "Swiftthistle",
+          "quantity": 1,
+          "name_zh": "雨燕草"
+        },
+        {
+          "item_id": 2453,
+          "name": "Bruiseweed",
+          "quantity": 1,
+          "name_zh": "跌打草"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54668,
+      "recipe_name": "Lesser Mender's Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250945,
+        "name": "Lesser Mender's Potion",
+        "sell_price": 1,
+        "name_zh": "次級治癒者藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3356,
+          "name": "Kingsblood",
+          "quantity": 2,
+          "name_zh": "皇血草"
+        },
+        {
+          "item_id": 3357,
+          "name": "Liferoot",
+          "quantity": 2,
+          "name_zh": "活根草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 12322,
+      "recipe_name": "Draught of Greater Water Breathing",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 18294,
+        "name": "Draught of Greater Water Breathing",
+        "sell_price": 250,
+        "name_zh": "強效水下呼吸藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8831,
+          "name": "Purple Lotus",
+          "quantity": 2,
+          "name_zh": "紫蓮花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        },
+        {
+          "item_id": 7972,
+          "name": "Ichor of Undeath",
+          "quantity": 1,
+          "name_zh": "亡靈腐液"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9939,
+      "recipe_name": "Elixir of Greater Defense",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13445,
+        "name": "Elixir of Greater Defense",
+        "sell_price": 500,
+        "name_zh": "強效防禦藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 8838,
+          "name": "Sungrass",
+          "quantity": 1,
+          "name_zh": "太陽草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        },
+        {
+          "item_id": 13423,
+          "name": "Stonescale Oil",
+          "quantity": 2,
+          "name_zh": "石鱗魚油"
+        }
+      ]
+    },
+    {
+      "recipe_id": 2909,
+      "recipe_name": "Lesser Stoneshield Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 4623,
+        "name": "Lesser Stoneshield Potion",
+        "sell_price": 375,
+        "name_zh": "次級石盾藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3821,
+          "name": "Goldthorn",
+          "quantity": 1,
+          "name_zh": "金棘草"
+        },
+        {
+          "item_id": 3858,
+          "name": "Mithril Ore",
+          "quantity": 1,
+          "name_zh": "秘銀礦石"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 4209,
+      "recipe_name": "Fire Protection Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 6049,
+        "name": "Fire Protection Potion",
+        "sell_price": 170,
+        "name_zh": "火焰防護藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 4402,
+          "name": "Small Flame Sac",
+          "quantity": 1,
+          "name_zh": "火囊"
+        },
+        {
+          "item_id": 6371,
+          "name": "Fire Oil",
+          "quantity": 1,
+          "name_zh": "火焰之油"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 4395,
+      "recipe_name": "Swim Speed Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 6372,
+        "name": "Swim Speed Potion",
+        "sell_price": 35,
+        "name_zh": "速遊藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 2452,
+          "name": "Swiftthistle",
+          "quantity": 1,
+          "name_zh": "雨燕草"
+        },
+        {
+          "item_id": 6370,
+          "name": "Blackmouth Oil",
+          "quantity": 1,
+          "name_zh": "黑口魚油"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 12137,
+      "recipe_name": "Elixir of Frost Power",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 17708,
+        "name": "Elixir of Frost Power",
+        "sell_price": 35,
+        "name_zh": "冰霜之力藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 3819,
+          "name": "Wintersbite",
+          "quantity": 2,
+          "name_zh": "冬刺草"
+        },
+        {
+          "item_id": 3358,
+          "name": "Khadgar's Whisker",
+          "quantity": 1,
+          "name_zh": "卡德加的鬍鬚"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 4210,
+      "recipe_name": "Frost Protection Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 6050,
+        "name": "Frost Protection Potion",
+        "sell_price": 300,
+        "name_zh": "冰霜防護藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3819,
+          "name": "Wintersbite",
+          "quantity": 1,
+          "name_zh": "冬刺草"
+        },
+        {
+          "item_id": 3821,
+          "name": "Goldthorn",
+          "quantity": 1,
+          "name_zh": "金棘草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54453,
+      "recipe_name": "Cerulean Dye",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 249409,
+        "name": "Cerulean Dye",
+        "sell_price": 75,
+        "name_zh": "天藍染料"
+      },
+      "reagents": [
+        {
+          "item_id": 249399,
+          "name": "Frilled Lichen",
+          "quantity": 2,
+          "name_zh": "褶邊地衣"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54534,
+      "recipe_name": "Potion of Predatory Senses",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250327,
+        "name": "Potion of Predatory Senses",
+        "sell_price": 100,
+        "name_zh": "掠食感官藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3821,
+          "name": "Goldthorn",
+          "quantity": 2,
+          "name_zh": "金棘草"
+        },
+        {
+          "item_id": 3818,
+          "name": "Fadeleaf",
+          "quantity": 2,
+          "name_zh": "枯葉草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6013,
+      "recipe_name": "Elixir of Greater Agility",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 9187,
+        "name": "Elixir of Greater Agility",
+        "sell_price": 600,
+        "name_zh": "強效敏捷藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 8838,
+          "name": "Sungrass",
+          "quantity": 1,
+          "name_zh": "太陽草"
+        },
+        {
+          "item_id": 3821,
+          "name": "Goldthorn",
+          "quantity": 1,
+          "name_zh": "金棘草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9956,
+      "recipe_name": "Greater Frost Protection Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13456,
+        "name": "Greater Frost Protection Potion",
+        "sell_price": 750,
+        "name_zh": "強效冰霜防護藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 1,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 7070,
+          "name": "Elemental Water",
+          "quantity": 1,
+          "name_zh": "元素之水"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6009,
+      "recipe_name": "Arcane Elixir",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 9155,
+        "name": "Arcane Elixir",
+        "sell_price": 400,
+        "name_zh": "秘法藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 8839,
+          "name": "Blindweed",
+          "quantity": 1,
+          "name_zh": "盲目草"
+        },
+        {
+          "item_id": 3821,
+          "name": "Goldthorn",
+          "quantity": 1,
+          "name_zh": "金棘草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54676,
+      "recipe_name": "Dragonfire Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250953,
+        "name": "Dragonfire Potion",
+        "sell_price": 1,
+        "name_zh": "龍火藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 4625,
+          "name": "Firebloom",
+          "quantity": 2,
+          "name_zh": "火焰花"
+        },
+        {
+          "item_id": 13465,
+          "name": "Mountain Silversage",
+          "quantity": 2,
+          "name_zh": "山鼠草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 13417,
+      "recipe_name": "Elixir of Holy Power",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 21546,
+        "name": "Elixir of Holy Power",
+        "sell_price": 35,
+        "name_zh": "神聖之力藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 4625,
+          "name": "Firebloom",
+          "quantity": 3,
+          "name_zh": "火焰花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        },
+        {
+          "item_id": 6371,
+          "name": "Fire Oil",
+          "quantity": 3,
+          "name_zh": "火焰之油"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6011,
+      "recipe_name": "Elixir of Greater Intellect",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 9179,
+        "name": "Elixir of Greater Intellect",
+        "sell_price": 1000,
+        "name_zh": "強效聰穎藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 8839,
+          "name": "Blindweed",
+          "quantity": 1,
+          "name_zh": "盲目草"
+        },
+        {
+          "item_id": 3358,
+          "name": "Khadgar's Whisker",
+          "quantity": 1,
+          "name_zh": "卡德加的鬍鬚"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9958,
+      "recipe_name": "Greater Arcane Protection Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13461,
+        "name": "Greater Arcane Protection Potion",
+        "sell_price": 750,
+        "name_zh": "強效秘法防護藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 1,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 11176,
+          "name": "Dream Dust",
+          "quantity": 1,
+          "name_zh": "夢境之塵"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 8596,
+      "recipe_name": "Dreamless Sleep Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 12190,
+        "name": "Dreamless Sleep Potion",
+        "sell_price": 250,
+        "name_zh": "昏睡藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8831,
+          "name": "Purple Lotus",
+          "quantity": 3,
+          "name_zh": "紫蓮花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6014,
+      "recipe_name": "Draught of Dream Vision",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 9197,
+        "name": "Draught of Dream Vision",
+        "sell_price": 600,
+        "name_zh": "夢境幻象藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8831,
+          "name": "Purple Lotus",
+          "quantity": 3,
+          "name_zh": "紫蓮花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54671,
+      "recipe_name": "Superior Mender's Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250948,
+        "name": "Superior Mender's Potion",
+        "sell_price": 1,
+        "name_zh": "超強治癒者藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8838,
+          "name": "Sungrass",
+          "quantity": 2,
+          "name_zh": "太陽草"
+        },
+        {
+          "item_id": 8836,
+          "name": "Arthas' Tears",
+          "quantity": 1,
+          "name_zh": "阿薩斯之淚"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 57031,
+      "recipe_name": "Alchemy Laboratory",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 279990,
+        "name": "Alchemy Laboratory",
+        "sell_price": 0,
+        "name_zh": "鍊金實驗室"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 2,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 273125,
+          "name": "Lich's Index Finger",
+          "quantity": 1,
+          "name_zh": "巫妖的食指"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6016,
+      "recipe_name": "Ghost Dye",
+      "crafted_quantity": 2,
+      "item": {
+        "item_id": 9210,
+        "name": "Ghost Dye",
+        "sell_price": 750,
+        "name_zh": "幻象染料"
+      },
+      "reagents": [
+        {
+          "item_id": 8845,
+          "name": "Ghost Mushroom",
+          "quantity": 2,
+          "name_zh": "幽靈菇"
+        },
+        {
+          "item_id": 4342,
+          "name": "Purple Dye",
+          "quantity": 1,
+          "name_zh": "紫色染料"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6015,
+      "recipe_name": "Elixir of Greater Strength",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 9206,
+        "name": "Elixir of Greater Strength",
+        "sell_price": 700,
+        "name_zh": "強效力量藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 8846,
+          "name": "Gromsblood",
+          "quantity": 1,
+          "name_zh": "格羅姆之血"
+        },
+        {
+          "item_id": 8838,
+          "name": "Sungrass",
+          "quantity": 1,
+          "name_zh": "太陽草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9952,
+      "recipe_name": "Elixir of the Mongoose",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13452,
+        "name": "Elixir of the Mongoose",
+        "sell_price": 1250,
+        "name_zh": "貓鼬藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 13466,
+          "name": "Plaguebloom",
+          "quantity": 2,
+          "name_zh": "瘟疫花"
+        },
+        {
+          "item_id": 13465,
+          "name": "Mountain Silversage",
+          "quantity": 2,
+          "name_zh": "山鼠草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54674,
+      "recipe_name": "Caustic Smog Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250951,
+        "name": "Caustic Smog Potion",
+        "sell_price": 1,
+        "name_zh": "腐蝕煙霧藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8845,
+          "name": "Ghost Mushroom",
+          "quantity": 2,
+          "name_zh": "幽靈菇"
+        },
+        {
+          "item_id": 3369,
+          "name": "Grave Moss",
+          "quantity": 2,
+          "name_zh": "墓地苔"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9955,
+      "recipe_name": "Greater Fire Protection Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13457,
+        "name": "Greater Fire Protection Potion",
+        "sell_price": 750,
+        "name_zh": "強效火焰防護藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 1,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 7068,
+          "name": "Elemental Fire",
+          "quantity": 1,
+          "name_zh": "元素火焰"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6010,
+      "recipe_name": "Invisibility Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 9172,
+        "name": "Invisibility Potion",
+        "sell_price": 500,
+        "name_zh": "隱形藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8845,
+          "name": "Ghost Mushroom",
+          "quantity": 1,
+          "name_zh": "幽靈菇"
+        },
+        {
+          "item_id": 8838,
+          "name": "Sungrass",
+          "quantity": 1,
+          "name_zh": "太陽草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6008,
+      "recipe_name": "Draught of Detect Undead",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 9154,
+        "name": "Draught of Detect Undead",
+        "sell_price": 300,
+        "name_zh": "偵測不死生物藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8836,
+          "name": "Arthas' Tears",
+          "quantity": 1,
+          "name_zh": "阿薩斯之淚"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6018,
+      "recipe_name": "Potion of Demon Slaying",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 9224,
+        "name": "Potion of Demon Slaying",
+        "sell_price": 700,
+        "name_zh": "屠魔藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8845,
+          "name": "Ghost Mushroom",
+          "quantity": 1,
+          "name_zh": "幽靈菇"
+        },
+        {
+          "item_id": 8846,
+          "name": "Gromsblood",
+          "quantity": 1,
+          "name_zh": "格羅姆之血"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6012,
+      "recipe_name": "Gift of Arthas",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 9088,
+        "name": "Gift of Arthas",
+        "sell_price": 250,
+        "name_zh": "阿薩斯的禮物"
+      },
+      "reagents": [
+        {
+          "item_id": 8839,
+          "name": "Blindweed",
+          "quantity": 1,
+          "name_zh": "盲目草"
+        },
+        {
+          "item_id": 8836,
+          "name": "Arthas' Tears",
+          "quantity": 1,
+          "name_zh": "阿薩斯之淚"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9957,
+      "recipe_name": "Greater Nature Protection Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13458,
+        "name": "Greater Nature Protection Potion",
+        "sell_price": 750,
+        "name_zh": "強效自然防護藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 7067,
+          "name": "Elemental Earth",
+          "quantity": 1,
+          "name_zh": "元素之土"
+        },
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 1,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54673,
+      "recipe_name": "Potion of Venomous Blood",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250950,
+        "name": "Potion of Venomous Blood",
+        "sell_price": 1,
+        "name_zh": "毒血藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8846,
+          "name": "Gromsblood",
+          "quantity": 3,
+          "name_zh": "格羅姆之血"
+        },
+        {
+          "item_id": 13466,
+          "name": "Plaguebloom",
+          "quantity": 2,
+          "name_zh": "瘟疫花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54665,
+      "recipe_name": "Superior Frenzy Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250942,
+        "name": "Superior Frenzy Potion",
+        "sell_price": 1,
+        "name_zh": "超強狂亂藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8839,
+          "name": "Blindweed",
+          "quantity": 3,
+          "name_zh": "盲目草"
+        },
+        {
+          "item_id": 4625,
+          "name": "Firebloom",
+          "quantity": 2,
+          "name_zh": "火焰花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54669,
+      "recipe_name": "Mender's Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250946,
+        "name": "Mender's Potion",
+        "sell_price": 1,
+        "name_zh": "治癒者藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 3819,
+          "name": "Wintersbite",
+          "quantity": 2,
+          "name_zh": "冬刺草"
+        },
+        {
+          "item_id": 4625,
+          "name": "Firebloom",
+          "quantity": 2,
+          "name_zh": "火焰花"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9940,
+      "recipe_name": "Elixir of the Sages",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13447,
+        "name": "Elixir of the Sages",
+        "sell_price": 1250,
+        "name_zh": "先知藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 1,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 13466,
+          "name": "Plaguebloom",
+          "quantity": 2,
+          "name_zh": "瘟疫花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54542,
+      "recipe_name": "Elixir of Greater Fortitude",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250335,
+        "name": "Elixir of Greater Fortitude",
+        "sell_price": 100,
+        "name_zh": "強效堅韌藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 8838,
+          "name": "Sungrass",
+          "quantity": 4,
+          "name_zh": "太陽草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 11316,
+      "recipe_name": "Limited Invulnerability Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 3387,
+        "name": "Limited Invulnerability Potion",
+        "sell_price": 30,
+        "name_zh": "有限無敵藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8839,
+          "name": "Blindweed",
+          "quantity": 2,
+          "name_zh": "盲目草"
+        },
+        {
+          "item_id": 8845,
+          "name": "Ghost Mushroom",
+          "quantity": 1,
+          "name_zh": "幽靈菇"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54550,
+      "recipe_name": "Elixir of Nature Power",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250343,
+        "name": "Elixir of Nature Power",
+        "sell_price": 125,
+        "name_zh": "自然之力藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 13464,
+          "name": "Golden Sansam",
+          "quantity": 4,
+          "name_zh": "黃金蔘"
+        },
+        {
+          "item_id": 8838,
+          "name": "Sungrass",
+          "quantity": 2,
+          "name_zh": "太陽草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54540,
+      "recipe_name": "Greater Cleric's Elixir",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250333,
+        "name": "Greater Cleric's Elixir",
+        "sell_price": 100,
+        "name_zh": "強效教士藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 8836,
+          "name": "Arthas' Tears",
+          "quantity": 3,
+          "name_zh": "阿薩斯之淚"
+        },
+        {
+          "item_id": 8831,
+          "name": "Purple Lotus",
+          "quantity": 1,
+          "name_zh": "紫蓮花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54554,
+      "recipe_name": "Elixir of Greater Spirit",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250347,
+        "name": "Elixir of Greater Spirit",
+        "sell_price": 100,
+        "name_zh": "強效精神藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 8836,
+          "name": "Arthas' Tears",
+          "quantity": 3,
+          "name_zh": "阿薩斯之淚"
+        },
+        {
+          "item_id": 8831,
+          "name": "Purple Lotus",
+          "quantity": 2,
+          "name_zh": "紫蓮花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54670,
+      "recipe_name": "Greater Mender's Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250947,
+        "name": "Greater Mender's Potion",
+        "sell_price": 1,
+        "name_zh": "強效治癒者藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8836,
+          "name": "Arthas' Tears",
+          "quantity": 2,
+          "name_zh": "阿薩斯之淚"
+        },
+        {
+          "item_id": 8831,
+          "name": "Purple Lotus",
+          "quantity": 1,
+          "name_zh": "紫蓮花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54536,
+      "recipe_name": "Elixir of the Phalanx",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250329,
+        "name": "Elixir of the Phalanx",
+        "sell_price": 125,
+        "name_zh": "方陣藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 8838,
+          "name": "Sungrass",
+          "quantity": 4,
+          "name_zh": "太陽草"
+        },
+        {
+          "item_id": 13464,
+          "name": "Golden Sansam",
+          "quantity": 2,
+          "name_zh": "黃金蔘"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54190,
+      "recipe_name": "Distilled Firewater",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 246948,
+        "name": "Distilled Firewater",
+        "sell_price": 200,
+        "name_zh": "蒸餾火水"
+      },
+      "reagents": [
+        {
+          "item_id": 8846,
+          "name": "Gromsblood",
+          "quantity": 2,
+          "name_zh": "格羅姆之血"
+        },
+        {
+          "item_id": 3819,
+          "name": "Wintersbite",
+          "quantity": 4,
+          "name_zh": "冬刺草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9938,
+      "recipe_name": "Superior Mana Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13443,
+        "name": "Superior Mana Potion",
+        "sell_price": 400,
+        "name_zh": "超強法力藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8839,
+          "name": "Blindweed",
+          "quantity": 2,
+          "name_zh": "盲目草"
+        },
+        {
+          "item_id": 8838,
+          "name": "Sungrass",
+          "quantity": 2,
+          "name_zh": "太陽草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54660,
+      "recipe_name": "Major Spellblasting Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250937,
+        "name": "Major Spellblasting Potion",
+        "sell_price": 1,
+        "name_zh": "極效法爆藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 2,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 18256,
+          "name": "Imbued Vial",
+          "quantity": 1,
+          "name_zh": "灌魔之瓶"
+        },
+        {
+          "item_id": 13465,
+          "name": "Mountain Silversage",
+          "quantity": 1,
+          "name_zh": "山鼠草"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6019,
+      "recipe_name": "Draught of Detect Demon",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 9233,
+        "name": "Draught of Detect Demon",
+        "sell_price": 500,
+        "name_zh": "偵測惡魔藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8846,
+          "name": "Gromsblood",
+          "quantity": 2,
+          "name_zh": "格羅姆之血"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9937,
+      "recipe_name": "Mighty Rage Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13442,
+        "name": "Mighty Rage Potion",
+        "sell_price": 500,
+        "name_zh": "強效怒氣藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8846,
+          "name": "Gromsblood",
+          "quantity": 3,
+          "name_zh": "格羅姆之血"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9954,
+      "recipe_name": "Greater Arcane Elixir",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13454,
+        "name": "Greater Arcane Elixir",
+        "sell_price": 750,
+        "name_zh": "強效秘法藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 3,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 13465,
+          "name": "Mountain Silversage",
+          "quantity": 1,
+          "name_zh": "山鼠草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54666,
+      "recipe_name": "Major Frenzy Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250943,
+        "name": "Major Frenzy Potion",
+        "sell_price": 1,
+        "name_zh": "極效狂亂藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8839,
+          "name": "Blindweed",
+          "quantity": 2,
+          "name_zh": "盲目草"
+        },
+        {
+          "item_id": 13466,
+          "name": "Plaguebloom",
+          "quantity": 3,
+          "name_zh": "瘟疫花"
+        },
+        {
+          "item_id": 18256,
+          "name": "Imbued Vial",
+          "quantity": 1,
+          "name_zh": "灌魔之瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54543,
+      "recipe_name": "Elixir of Wicked Regeneration",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250336,
+        "name": "Elixir of Wicked Regeneration",
+        "sell_price": 125,
+        "name_zh": "邪惡再生藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 2,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 13464,
+          "name": "Golden Sansam",
+          "quantity": 3,
+          "name_zh": "黃金蔘"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54558,
+      "recipe_name": "Elixir of the Grizzly",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250351,
+        "name": "Elixir of the Grizzly",
+        "sell_price": 125,
+        "name_zh": "灰熊藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 8846,
+          "name": "Gromsblood",
+          "quantity": 3,
+          "name_zh": "格羅姆之血"
+        },
+        {
+          "item_id": 8839,
+          "name": "Blindweed",
+          "quantity": 1,
+          "name_zh": "盲目草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6017,
+      "recipe_name": "Elixir of Shadow Power",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 9264,
+        "name": "Elixir of Shadow Power",
+        "sell_price": 35,
+        "name_zh": "暗影之力藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 8845,
+          "name": "Ghost Mushroom",
+          "quantity": 2,
+          "name_zh": "幽靈菇"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54555,
+      "recipe_name": "Elixir of the Whale",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250348,
+        "name": "Elixir of the Whale",
+        "sell_price": 125,
+        "name_zh": "鯨魚藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 3,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 8846,
+          "name": "Gromsblood",
+          "quantity": 1,
+          "name_zh": "格羅姆之血"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54557,
+      "recipe_name": "Elixir of Ferocity",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250350,
+        "name": "Elixir of Ferocity",
+        "sell_price": 125,
+        "name_zh": "凶暴藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 8846,
+          "name": "Gromsblood",
+          "quantity": 3,
+          "name_zh": "格羅姆之血"
+        },
+        {
+          "item_id": 8845,
+          "name": "Ghost Mushroom",
+          "quantity": 1,
+          "name_zh": "幽靈菇"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54548,
+      "recipe_name": "Greater Mageblood Elixir",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250341,
+        "name": "Greater Mageblood Elixir",
+        "sell_price": 100,
+        "name_zh": "強效法師之血藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 8839,
+          "name": "Blindweed",
+          "quantity": 3,
+          "name_zh": "盲目草"
+        },
+        {
+          "item_id": 8836,
+          "name": "Arthas' Tears",
+          "quantity": 2,
+          "name_zh": "阿薩斯之淚"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9961,
+      "recipe_name": "Major Mana Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13444,
+        "name": "Major Mana Potion",
+        "sell_price": 1500,
+        "name_zh": "極效法力藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 3,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 13467,
+          "name": "Icecap",
+          "quantity": 2,
+          "name_zh": "冰蓋草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54535,
+      "recipe_name": "Elixir of Cunning",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250328,
+        "name": "Elixir of Cunning",
+        "sell_price": 125,
+        "name_zh": "靈巧藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 3,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 8846,
+          "name": "Gromsblood",
+          "quantity": 2,
+          "name_zh": "格羅姆之血"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54672,
+      "recipe_name": "Major Mender's Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250949,
+        "name": "Major Mender's Potion",
+        "sell_price": 1,
+        "name_zh": "極效治癒者藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 3,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 18256,
+          "name": "Imbued Vial",
+          "quantity": 1,
+          "name_zh": "灌魔之瓶"
+        },
+        {
+          "item_id": 8838,
+          "name": "Sungrass",
+          "quantity": 1,
+          "name_zh": "太陽草"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54545,
+      "recipe_name": "Elixir of Sages",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250338,
+        "name": "Elixir of Sages",
+        "sell_price": 125,
+        "name_zh": "賢者藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 4,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 18256,
+          "name": "Imbued Vial",
+          "quantity": 1,
+          "name_zh": "灌魔之瓶"
+        },
+        {
+          "item_id": 13464,
+          "name": "Golden Sansam",
+          "quantity": 2,
+          "name_zh": "黃金蔘"
+        }
+      ]
+    },
+    {
+      "recipe_id": 58413,
+      "recipe_name": "Flask of Natural Swiftness",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 274276,
+        "name": "Flask of Natural Swiftness",
+        "sell_price": 5000,
+        "name_zh": "自然迅捷精煉藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 248823,
+          "name": "Marefoil",
+          "quantity": 18,
+          "name_zh": "惡夢葉草"
+        },
+        {
+          "item_id": 248822,
+          "name": "Death Lotus",
+          "quantity": 1,
+          "name_zh": "死亡蓮花"
+        },
+        {
+          "item_id": 13467,
+          "name": "Icecap",
+          "quantity": 6,
+          "name_zh": "冰蓋草"
+        },
+        {
+          "item_id": 18256,
+          "name": "Imbued Vial",
+          "quantity": 1,
+          "name_zh": "灌魔之瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54678,
+      "recipe_name": "Potion of Beast Slaying",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250955,
+        "name": "Potion of Beast Slaying",
+        "sell_price": 1,
+        "name_zh": "野獸殺手藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8846,
+          "name": "Gromsblood",
+          "quantity": 2,
+          "name_zh": "格羅姆之血"
+        },
+        {
+          "item_id": 18256,
+          "name": "Imbued Vial",
+          "quantity": 1,
+          "name_zh": "灌魔之瓶"
+        },
+        {
+          "item_id": 13466,
+          "name": "Plaguebloom",
+          "quantity": 2,
+          "name_zh": "瘟疫花"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54544,
+      "recipe_name": "Elixir of the Owl",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 250337,
+        "name": "Elixir of the Owl",
+        "sell_price": 125,
+        "name_zh": "貓頭鷹藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 4,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 18256,
+          "name": "Imbued Vial",
+          "quantity": 1,
+          "name_zh": "灌魔之瓶"
+        },
+        {
+          "item_id": 13465,
+          "name": "Mountain Silversage",
+          "quantity": 2,
+          "name_zh": "山鼠草"
+        }
+      ]
+    },
+    {
+      "recipe_id": 12299,
+      "recipe_name": "Major Rejuvenation Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 18253,
+        "name": "Major Rejuvenation Potion",
+        "sell_price": 15,
+        "name_zh": "極效活力藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 4,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 13464,
+          "name": "Golden Sansam",
+          "quantity": 4,
+          "name_zh": "黃金蔘"
+        },
+        {
+          "item_id": 18256,
+          "name": "Imbued Vial",
+          "quantity": 1,
+          "name_zh": "灌魔之瓶"
+        },
+        {
+          "item_id": 10286,
+          "name": "Heart of the Wild",
+          "quantity": 1,
+          "name_zh": "野性之心"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9981,
+      "recipe_name": "Flask of Chromatic Resistance",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13513,
+        "name": "Flask of Chromatic Resistance",
+        "sell_price": 5000,
+        "name_zh": "多重抗性精煉藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 13468,
+          "name": "Black Lotus",
+          "quantity": 1,
+          "name_zh": "黑蓮花"
+        },
+        {
+          "item_id": 13467,
+          "name": "Icecap",
+          "quantity": 30,
+          "name_zh": "冰蓋草"
+        },
+        {
+          "item_id": 13465,
+          "name": "Mountain Silversage",
+          "quantity": 10,
+          "name_zh": "山鼠草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9978,
+      "recipe_name": "Flask of the Titans",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13510,
+        "name": "Flask of the Titans",
+        "sell_price": 5000,
+        "name_zh": "泰坦精煉藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 8846,
+          "name": "Gromsblood",
+          "quantity": 30,
+          "name_zh": "格羅姆之血"
+        },
+        {
+          "item_id": 13468,
+          "name": "Black Lotus",
+          "quantity": 1,
+          "name_zh": "黑蓮花"
+        },
+        {
+          "item_id": 13423,
+          "name": "Stonescale Oil",
+          "quantity": 10,
+          "name_zh": "石鱗魚油"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9980,
+      "recipe_name": "Flask of Supreme Power",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13512,
+        "name": "Flask of Supreme Power",
+        "sell_price": 5000,
+        "name_zh": "超級能量精煉藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 30,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 13468,
+          "name": "Black Lotus",
+          "quantity": 1,
+          "name_zh": "黑蓮花"
+        },
+        {
+          "item_id": 13465,
+          "name": "Mountain Silversage",
+          "quantity": 10,
+          "name_zh": "山鼠草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9979,
+      "recipe_name": "Flask of Distilled Wisdom",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13511,
+        "name": "Flask of Distilled Wisdom",
+        "sell_price": 5000,
+        "name_zh": "智慧精煉藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 30,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 13468,
+          "name": "Black Lotus",
+          "quantity": 1,
+          "name_zh": "黑蓮花"
+        },
+        {
+          "item_id": 13467,
+          "name": "Icecap",
+          "quantity": 10,
+          "name_zh": "冰蓋草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 24266,
+      "recipe_name": "Gurubashi Mojo Madness",
+      "crafted_quantity": 3,
+      "item": {
+        "item_id": 19931,
+        "name": "Gurubashi Mojo Madness",
+        "sell_price": 0,
+        "name_zh": "古拉巴什瘋狂魔精"
+      },
+      "reagents": [
+        {
+          "item_id": 12938,
+          "name": "Blood of Heroes",
+          "quantity": 1,
+          "name_zh": "英雄之血"
+        },
+        {
+          "item_id": 19943,
+          "name": "Massive Mojo",
+          "quantity": 1,
+          "name_zh": "極效魔精"
+        },
+        {
+          "item_id": 12804,
+          "name": "Powerful Mojo",
+          "quantity": 6,
+          "name_zh": "強力魔精油"
+        },
+        {
+          "item_id": 13468,
+          "name": "Black Lotus",
+          "quantity": 1,
+          "name_zh": "黑蓮花"
+        }
+      ],
+      "source_url": "https://nether.wowhead.com/tooltip/spell/24266?dataEnv=16&locale=0"
+    },
+    {
+      "recipe_id": 17632,
+      "recipe_name": "Alchemist's Stone",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13503,
+        "name": "Alchemist's Stone",
+        "sell_price": 25000,
+        "auctionable": false,
+        "name_zh": "煉金石"
+      },
+      "reagents": [
+        {
+          "item_id": 7078,
+          "name": "Essence of Fire",
+          "quantity": 8,
+          "name_zh": "火焰精華"
+        },
+        {
+          "item_id": 7076,
+          "name": "Essence of Earth",
+          "quantity": 8,
+          "name_zh": "大地精華"
+        },
+        {
+          "item_id": 7082,
+          "name": "Essence of Air",
+          "quantity": 8,
+          "name_zh": "空氣精華"
+        },
+        {
+          "item_id": 7080,
+          "name": "Essence of Water",
+          "quantity": 8,
+          "name_zh": "水之精華"
+        },
+        {
+          "item_id": 12803,
+          "name": "Living Essence",
+          "quantity": 8,
+          "name_zh": "生命精華"
+        },
+        {
+          "item_id": 9262,
+          "name": "Black Vitriol",
+          "quantity": 2,
+          "name_zh": "黑色硫酸鹽"
+        },
+        {
+          "item_id": 13468,
+          "name": "Black Lotus",
+          "quantity": 4,
+          "name_zh": "黑蓮花"
+        }
+      ],
+      "source_url": "https://nether.wowhead.com/tooltip/spell/17632?dataEnv=16&locale=0"
+    },
+    {
+      "recipe_id": 24368,
+      "recipe_name": "Major Troll's Blood Elixir",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 20004,
+        "name": "Major Troll's Blood Elixir",
+        "sell_price": 1000,
+        "name_zh": "極效食人妖之血藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 8846,
+          "name": "Gromsblood",
+          "quantity": 1,
+          "name_zh": "格羅姆之血"
+        },
+        {
+          "item_id": 13466,
+          "name": "Plaguebloom",
+          "quantity": 2,
+          "name_zh": "瘟疫花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ],
+      "source_url": "https://nether.wowhead.com/tooltip/spell/24368?dataEnv=16&locale=0"
+    },
+    {
+      "recipe_id": 24367,
+      "recipe_name": "Living Action Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 20008,
+        "name": "Living Action Potion",
+        "sell_price": 600,
+        "name_zh": "活力行動藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 13467,
+          "name": "Icecap",
+          "quantity": 2,
+          "name_zh": "冰蓋草"
+        },
+        {
+          "item_id": 13465,
+          "name": "Mountain Silversage",
+          "quantity": 2,
+          "name_zh": "山鼠草"
+        },
+        {
+          "item_id": 10286,
+          "name": "Heart of the Wild",
+          "quantity": 2,
+          "name_zh": "野性之心"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ],
+      "source_url": "https://nether.wowhead.com/tooltip/spell/24367?dataEnv=16&locale=0"
+    },
+    {
+      "recipe_id": 17572,
+      "recipe_name": "Purification Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13462,
+        "name": "Purification Potion",
+        "sell_price": 750,
+        "name_zh": "淨化藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 13467,
+          "name": "Icecap",
+          "quantity": 2,
+          "name_zh": "冰蓋草"
+        },
+        {
+          "item_id": 13466,
+          "name": "Plaguebloom",
+          "quantity": 2,
+          "name_zh": "瘟疫花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ],
+      "source_url": "https://nether.wowhead.com/tooltip/spell/17572?dataEnv=16&locale=0"
+    },
+    {
+      "recipe_id": 24366,
+      "recipe_name": "Greater Dreamless Sleep Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 20002,
+        "name": "Greater Dreamless Sleep Potion",
+        "sell_price": 1000,
+        "name_zh": "強效昏睡藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 2,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 13464,
+          "name": "Golden Sansam",
+          "quantity": 1,
+          "name_zh": "黃金蔘"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ],
+      "source_url": "https://nether.wowhead.com/tooltip/spell/24366?dataEnv=16&locale=0"
+    },
+    {
+      "recipe_id": 24365,
+      "recipe_name": "Mageblood Elixir",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 20007,
+        "name": "Mageblood Elixir",
+        "sell_price": 1000,
+        "name_zh": "法師之血藥劑"
+      },
+      "reagents": [
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 1,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 13466,
+          "name": "Plaguebloom",
+          "quantity": 2,
+          "name_zh": "瘟疫花"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ],
+      "source_url": "https://nether.wowhead.com/tooltip/spell/24365?dataEnv=16&locale=0"
+    },
+    {
+      "recipe_id": 11459,
+      "recipe_name": "Philosopher's Stone",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 9149,
+        "name": "Philosopher's Stone",
+        "sell_price": 250,
+        "auctionable": false,
+        "name_zh": "點金石"
+      },
+      "reagents": [
+        {
+          "item_id": 3575,
+          "name": "Iron Bar",
+          "quantity": 4,
+          "name_zh": "鐵錠"
+        },
+        {
+          "item_id": 9262,
+          "name": "Black Vitriol",
+          "quantity": 1,
+          "name_zh": "黑色硫酸鹽"
+        },
+        {
+          "item_id": 8831,
+          "name": "Purple Lotus",
+          "quantity": 4,
+          "name_zh": "紫蓮花"
+        },
+        {
+          "item_id": 4625,
+          "name": "Firebloom",
+          "quantity": 4,
+          "name_zh": "火焰花"
+        }
+      ],
+      "source_url": "https://nether.wowhead.com/tooltip/spell/11459?dataEnv=16&locale=0"
+    },
+    {
+      "recipe_id": 11452,
+      "recipe_name": "Restorative Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 9030,
+        "name": "Restorative Potion",
+        "sell_price": 200,
+        "name_zh": "滋補藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 7067,
+          "name": "Elemental Earth",
+          "quantity": 1,
+          "name_zh": "元素之土"
+        },
+        {
+          "item_id": 3821,
+          "name": "Goldthorn",
+          "quantity": 1,
+          "name_zh": "金棘草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ],
+      "source_url": "https://nether.wowhead.com/tooltip/spell/11452?dataEnv=16&locale=0"
+    },
+    {
+      "recipe_id": 3174,
+      "recipe_name": "Potion of Poison Cleansing",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 3386,
+        "name": "Potion of Poison Cleansing",
+        "sell_price": 35,
+        "name_zh": "清毒藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 1288,
+          "name": "Large Venom Sac",
+          "quantity": 1,
+          "name_zh": "大毒囊"
+        },
+        {
+          "item_id": 2453,
+          "name": "Bruiseweed",
+          "quantity": 1,
+          "name_zh": "跌打草"
+        },
+        {
+          "item_id": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "name_zh": "鉛瓶"
+        }
+      ],
+      "source_url": "https://nether.wowhead.com/tooltip/spell/3174?dataEnv=16&locale=0"
+    },
+    {
+      "recipe_id": 17579,
+      "recipe_name": "Greater Holy Protection Potion",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 13460,
+        "name": "Greater Holy Protection Potion",
+        "sell_price": 750,
+        "name_zh": "強效神聖防護藥水"
+      },
+      "reagents": [
+        {
+          "item_id": 7069,
+          "name": "Elemental Air",
+          "quantity": 1,
+          "name_zh": "元素空氣"
+        },
+        {
+          "item_id": 13463,
+          "name": "Dreamfoil",
+          "quantity": 1,
+          "name_zh": "夢葉草"
+        },
+        {
+          "item_id": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "name_zh": "水晶瓶"
+        }
+      ],
+      "source_url": "https://nether.wowhead.com/tooltip/spell/17579?dataEnv=16&locale=0"
+    }
+  ]
+}
