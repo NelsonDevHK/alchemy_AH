@@ -12,7 +12,7 @@ function dashboard(storage = new Map()) {
       const classes = new Set();
       const events = new Map();
       elements.set(selector, {
-        value: selector === "#house" ? "2" : "", inert: selector === "#recipe-drawer",
+        value: "", inert: selector === "#recipe-drawer",
         options: [], dataset: {}, attributes: {}, replaceChildren() {}, appendChild() {}, focus() { this.focused = true; },
         classList: {toggle(name, active) { if (active) classes.add(name); else classes.delete(name); },
           contains: name => classes.has(name)},
@@ -37,7 +37,7 @@ function dashboard(storage = new Map()) {
     URLSearchParams, console, setInterval() {}, clearTimeout() {}, setTimeout: fn => fn(), fetch: () => new Promise(() => {}),
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "static", "app.js"), "utf8"), context);
-  vm.runInContext('houses = [{key: 2, faction: "Alliance"}]', context);
+  vm.runInContext('houses = [{key: 2, house_id: 110, faction: "Alliance"}]; houseKey = "2"', context);
   vm.runInContext("recipeMarketPrices = new Map([[10, 1000], [11, 100], [12, 50]])", context);
   return context;
 }
@@ -46,6 +46,31 @@ const example = {
   crafted_quantity: 2, unit_value: 9999, item: {item_id: 10, sell_price: 101},
   reagents: [{item_id: 11, quantity: 3, unit_price: 999}, {item_id: 12, quantity: 1, unit_price: 999}],
 };
+
+test("dashboard uses only the collected PvP Alliance market, ignoring old market links", async () => {
+  const context = dashboard();
+  const calls = [];
+  context.location.search = "?house=3";
+  context.mockGet = async url => {
+    calls.push(url);
+    return [{key: 3, house_id: 111, faction: "Alliance"}, {key: 2, house_id: 110, faction: "Alliance"}];
+  };
+  vm.runInContext("get = mockGet; loadMarket = async () => { calls.push(houseKey); }; pollRefresh = () => {}", Object.assign(context, {calls}));
+  await vm.runInContext("loadHouses()", context);
+  assert.deepEqual(calls, ["/api/houses", "2"]);
+  assert.equal(vm.runInContext("houseKey", context), "2");
+});
+
+test("dashboard reports missing PvP Alliance instead of loading another market", async () => {
+  const context = dashboard();
+  context.mockGet = async () => [{key: 3, house_id: 111}, {key: 2, house_id: 111}];
+  vm.runInContext("get = mockGet; items = [{id: 1}]; renderTiles = () => {}; renderRecipes = () => {}", context);
+  await vm.runInContext("loadHouses()", context);
+  assert.equal(vm.runInContext("houseKey", context), "");
+  assert.equal(vm.runInContext("items.length", context), 0);
+  assert.equal(context.document.querySelector("#refresh-market").disabled, true);
+  assert.match(context.document.querySelector("#status").textContent, /PvP Alliance.*110.*not been collected/i);
+});
 
 function calculate(context, recipe) {
   context.testRecipe = recipe;
@@ -118,6 +143,38 @@ test("item favorites survive a new visit without an account", () => {
   assert.equal(vm.runInContext("favorites.has(8845)", reloaded), true);
 });
 
+test("manual refresh queues a collection and reloads the completed market", async () => {
+  const context = dashboard();
+  let state = {online:true, running:false, pending:false, retry_after:0, finished_at:10};
+  let calls = 0;
+  context.mockGet = async () => state;
+  context.mockLoadMarket = () => { calls++; };
+  vm.runInContext("get = mockGet; loadMarket = mockLoadMarket", context);
+  context.fetch = async (url, options) => {
+    assert.equal(url, "/api/refresh/2");
+    assert.equal(options.headers["X-Requested-With"], "XMLHttpRequest");
+    state = {...state, pending:true};
+    return {ok:true, json:async () => ({status:"queued"})};
+  };
+  await vm.runInContext("pollRefresh()", context);
+  await vm.runInContext("requestMarketRefresh()", context);
+  assert.equal(vm.runInContext('$("#refresh-market").disabled', context), true);
+  assert.match(vm.runInContext('$("#refresh-status").textContent', context), /queued/i);
+  state = {...state, pending:false, finished_at:11, retry_after:100};
+  await vm.runInContext("pollRefresh()", context);
+  assert.equal(calls, 1);
+  assert.match(vm.runInContext('$("#refresh-status").textContent', context), /100s/);
+});
+
+test("manual refresh reports an offline collector", async () => {
+  const context = dashboard();
+  context.mockGet = async () => ({online:false, running:false, pending:false, retry_after:0, finished_at:null});
+  vm.runInContext("get = mockGet", context);
+  await vm.runInContext("pollRefresh()", context);
+  assert.equal(vm.runInContext('$("#refresh-market").disabled', context), true);
+  assert.match(vm.runInContext('$("#refresh-status").textContent', context), /offline/i);
+});
+
 test("update time includes a DST-aware US Pacific time", () => {
   const context = dashboard();
   const winter = vm.runInContext('time("2026-01-15T20:00:00Z")', context);
@@ -126,62 +183,35 @@ test("update time includes a DST-aware US Pacific time", () => {
   assert.match(summer, /1:00:00 PM PDT.*US Pacific/);
 });
 
-test("loads batched lowest listing prices and ignores older item snapshots", async () => {
+test("recipe prices reuse the local market snapshot without provider requests", async () => {
   const context = dashboard();
-  const timestamp = "2026-12-18T14:32:19Z";
-  const recipe = {item: {item_id: 1, item_subclass: "Potions"},
-    reagents: Array.from({length: 101}, (_, i) => ({item_id: i + 2}))};
+  const recipe = {item: {item_id: 10}, reagents: [{item_id: 11}]};
   const calls = [];
+  let prices = {"10":1000, "11":100};
   context.mockGet = async url => {
     calls.push(url);
     if (url === "/api/recipes") return {rows: [recipe]};
-    const ids = new URL(url).searchParams.get("ids").split(",").map(Number);
-    return {house: {house_key: 2}, as_of: timestamp, total: ids.length,
-      rows: ids.map(id => ({item: {item_id: id}, current: {
-        ts: id === 2 ? "2026-12-18T13:32:19Z" : timestamp, min_unit: id * 10,
-      }}))};
+    assert.equal(url, "/api/market?house=2");
+    return {items:[], recipe_prices:prices, snapshot_at:"2026-12-18T14:32:19Z", last_run:null};
   };
-  vm.runInContext("get = mockGet; renderRecipes = () => {}", context);
-  await vm.runInContext("loadRecipes()", context);
-  assert.equal(calls.length, 3);
-  assert.equal(vm.runInContext("recipeMarketPrices.get(1)", context), 10);
-  assert.equal(vm.runInContext("recipeMarketPrices.has(2)", context), false);
-  assert.equal(vm.runInContext("recipeMarketPrices.get(102)", context), 1020);
-  await vm.runInContext("loadRecipes()", context);
-  assert.equal(calls.length, 3);
+  vm.runInContext("get = mockGet; renderTiles = () => {}; renderRecipes = () => {}", context);
+  await vm.runInContext("loadMarket()", context);
+  assert.equal(vm.runInContext("recipeMarketPrices.get(10)", context), 1000);
+  assert.equal(vm.runInContext("recipeMarketPrices.get(11)", context), 100);
+  prices = {"10":2000};
+  await vm.runInContext("loadMarket()", context);
+  assert.equal(vm.runInContext("recipeMarketPrices.get(10)", context), 2000);
+  assert.equal(vm.runInContext("recipeMarketPrices.has(11)", context), false);
+  assert.deepEqual(calls, ["/api/market?house=2", "/api/recipes", "/api/market?house=2"]);
 });
 
-test("rejects market batches from different snapshots", async () => {
+test("reports invalid market data without retaining stale recipe prices", async () => {
   const context = dashboard();
-  const recipe = {item: {item_id: 1, item_subclass: "Potions"},
-    reagents: Array.from({length: 100}, (_, i) => ({item_id: i + 2}))};
-  let batch = 0;
-  context.mockGet = async url => {
-    if (url === "/api/recipes") return {rows: [recipe]};
-    const ids = new URL(url).searchParams.get("ids").split(",").map(Number);
-    const timestamp = ++batch === 1 ? "2026-12-18T14:00:00Z" : "2026-12-18T15:00:00Z";
-    return {house: {house_key: 2}, as_of: timestamp, total: ids.length,
-      rows: ids.map(id => ({item: {item_id: id}, current: {ts: timestamp, min_unit: 10}}))};
-  };
-  vm.runInContext("get = mockGet; renderRecipes = () => {}", context);
-  await vm.runInContext("loadRecipes()", context);
-  assert.match(vm.runInContext("recipePriceError", context), /inconsistent market price/);
-  assert.equal(vm.runInContext("recipes.length", context), 1);
+  context.mockGet = async () => ({items:[], recipe_prices:{"10":"invalid"}});
+  vm.runInContext("get = mockGet; renderTiles = () => {}; renderRecipes = () => {}", context);
+  await vm.runInContext("loadMarket()", context);
   assert.equal(vm.runInContext("recipeMarketPrices.size", context), 0);
-});
-
-test("shows cached recipes even when market price retrieval fails", async () => {
-  const context = dashboard();
-  const recipe = {item: {item_id: 10}, reagents: [{item_id: 11}]};
-  context.mockGet = async url => {
-    if (url === "/api/recipes") return {rows: [recipe]};
-    throw new Error("upstream unavailable");
-  };
-  vm.runInContext("get = mockGet; renderRecipes = () => {}", context);
-  await vm.runInContext("loadRecipes()", context);
-  assert.equal(vm.runInContext("recipes.length", context), 1);
-  assert.equal(vm.runInContext("recipePriceError", context), "upstream unavailable");
-  assert.equal(vm.runInContext("recipeError", context), "");
+  assert.match(vm.runInContext("statusError", context), /Invalid market prices/);
 });
 
 test("renders and searches cached Chinese names without market listings", () => {
@@ -248,6 +278,30 @@ test("ingredient heatmap filter includes herbs and shows unavailable prices", ()
   const oil = cards.find(card => card.dataset.itemId === 6371);
   assert.equal(oil.children[0].children[0].children[1].children[0].textContent, "火焰之油");
   assert.equal(oil.children[0].children[1].textContent, "No collected price");
+});
+
+test("daily change colors and sizing distinguish gains, losses and neutral values", () => {
+  const context = dashboard();
+  const cards = [];
+  function node() {
+    return {children: [], dataset: {}, classList: {add() {}},
+      append(...children) { this.children.push(...children); },
+      appendChild(child) { this.children.push(child); },
+      setAttribute() {}, addEventListener() {}};
+  }
+  context.document.createElement = node;
+  const container = context.document.querySelector("#tiles");
+  container.replaceChildren = () => { cards.length = 0; };
+  container.appendChild = card => cards.push(card);
+  context.marketCommon = {icon: () => node(), renderMoney() {}};
+  context.testItems = [10, -20, 0, null].map((change, i) =>
+    ({id: i + 1, name: `Item ${i + 1}`, category: "herb", min_unit: 100, change_pct: change}));
+  vm.runInContext('items = testItems; $("#size-by").value = "gainers"; renderTiles()', context);
+  assert.deepEqual(cards.map(card => card.children[0].className.trim()), ["tile up", "tile down", "tile", "tile"]);
+  assert.deepEqual(cards.map(card => card.children[0].children[2].textContent), ["+10.0%", "-20.0%", "0.0%", "—"]);
+  assert.equal(vm.runInContext('sizeScore(testItems[0], "gainers")', context), 10);
+  assert.equal(vm.runInContext('sizeScore(testItems[1], "gainers")', context), null);
+  assert.equal(vm.runInContext('sizeScore(testItems[1], "losers")', context), 20);
 });
 
 test("activity ranks current items globally without promoting favorites", () => {

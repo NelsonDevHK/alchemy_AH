@@ -1,17 +1,20 @@
 from collections import defaultdict
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.responses import FileResponse
 from catalog import HOUSE_NAMES, TRANSLATIONS, recipe_ingredients, tracked_recipe_outputs
 from db import connection, execute, init_db
 from icon_cache import ICON_DIR
 from recipe_catalog import CATALOG_PATH
+from refresh import request_refresh, status as refresh_status
 
 
 ROOT = Path(__file__).resolve().parent
+PACIFIC = ZoneInfo("America/Los_Angeles")
 
 
 @asynccontextmanager
@@ -21,12 +24,21 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Forever Market", lifespan=lifespan)
+
+
 def iso(value: datetime | str | None) -> str | None:
     if value is None:
         return None
     if isinstance(value, str):
         value = datetime.fromisoformat(value.replace("Z", "+00:00"))
     return value.replace(tzinfo=value.tzinfo or timezone.utc).astimezone(timezone.utc).isoformat()
+
+
+def pacific_day_bounds(now: datetime) -> tuple[datetime, datetime, datetime]:
+    day = now.astimezone(PACIFIC).date()
+    bounds = [datetime.combine(day + timedelta(days=offset), time.min, tzinfo=PACIFIC).astimezone(timezone.utc)
+              for offset in (-1, 0, 1)]
+    return bounds[0], bounds[1], bounds[2]
 
 
 @app.get("/healthz")
@@ -48,6 +60,32 @@ def houses() -> list[dict]:
         ]
 
 
+@app.get("/api/refresh/{house}")
+def get_refresh_status(house: int) -> dict:
+    with connection() as db:
+        if execute(db, "SELECT key FROM houses WHERE key=?", (house,)).fetchone() is None:
+            raise HTTPException(404, "House has not been collected")
+    return refresh_status(house)
+
+
+@app.post("/api/refresh/{house}", status_code=202)
+def refresh_market(house: int, x_requested_with: str | None = Header(default=None)) -> dict:
+    if x_requested_with != "XMLHttpRequest":
+        raise HTTPException(403, "Refresh must be requested from the dashboard")
+    get_refresh_status(house)
+    if request_refresh(house):
+        return {"status": "queued"}
+    state = refresh_status(house)
+    if not state["online"]:
+        raise HTTPException(503, "Collector is offline. Start collector.py --loop.")
+    if state["running"] or state["pending"]:
+        raise HTTPException(409, "A refresh is already in progress")
+    if state["retry_after"]:
+        raise HTTPException(429, f"Try again in {state['retry_after']} seconds",
+                            headers={"Retry-After": str(state["retry_after"])})
+    raise HTTPException(409, "Refresh is unavailable; try again")
+
+
 @app.get("/api/market")
 def market(house: int, q: str = Query(default="", max_length=100), category: str = "") -> dict:
     try:
@@ -55,28 +93,52 @@ def market(house: int, q: str = Query(default="", max_length=100), category: str
         outputs = tracked_recipe_outputs()
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise HTTPException(503, f"Recipe ingredients unavailable: {exc}") from exc
+    yesterday, today, tomorrow = pacific_day_bounds(datetime.now(timezone.utc))
     with connection() as db:
         selected_house = execute(db, "SELECT * FROM houses WHERE key = ?", (house,)).fetchone()
         if selected_house is None:
             raise HTTPException(404, "House has not been collected")
         entries = execute(db, """SELECT i.id, i.name, i.category, i.vendor_sell, o.observed_at,
-            o.min_unit, o.median_unit, o.quantity, o.listings, o.sold_per_day, o.change_pct
+            o.min_unit, o.median_unit, o.quantity, o.listings, o.sold_per_day,
+            COALESCE(
+                (SELECT prior.min_unit FROM observations prior
+                 WHERE prior.house_key=p.house_key AND prior.item_id=i.id
+                   AND prior.observed_at>=? AND prior.observed_at<? AND prior.min_unit IS NOT NULL
+                 ORDER BY prior.observed_at DESC, prior.id DESC LIMIT 1),
+                (SELECT opening.min_unit FROM observations opening
+                 WHERE opening.house_key=p.house_key AND opening.item_id=i.id
+                   AND opening.observed_at>=? AND opening.observed_at<? AND opening.min_unit IS NOT NULL
+                 ORDER BY opening.observed_at, opening.id LIMIT 1)
+            ) AS baseline_unit
             FROM items i
             JOIN market_presence p ON p.item_id=i.id AND p.house_key=?
             JOIN observations o ON o.item_id=i.id AND o.house_key=p.house_key
             WHERE p.seen_at=? AND o.id=(
                 SELECT o2.id FROM observations o2 WHERE o2.house_key=p.house_key AND o2.item_id=i.id
                 ORDER BY o2.observed_at DESC, o2.id DESC LIMIT 1)
-            ORDER BY i.name""", (house, selected_house["snapshot_at"])).fetchall()
+            ORDER BY i.name""", (yesterday.isoformat(), today.isoformat(), today.isoformat(),
+                                  tomorrow.isoformat(), house, selected_house["snapshot_at"])).fetchall()
         rows = []
+        recipe_prices = {}
+        snapshot_at = iso(selected_house["snapshot_at"])
+        snapshot_is_today = snapshot_at is not None and today <= datetime.fromisoformat(snapshot_at) < tomorrow
         for item in entries:
+            if iso(item["observed_at"]) == snapshot_at and item["min_unit"] is not None:
+                recipe_prices[str(item["id"])] = item["min_unit"]
+            if item["category"] == "product" and item["id"] not in outputs and item["id"] not in ingredients:
+                continue
             zh = TRANSLATIONS.get(item["id"])
+            baseline = item["baseline_unit"]
+            change_pct = None
+            if (snapshot_is_today and iso(item["observed_at"]) == snapshot_at
+                    and item["min_unit"] is not None and baseline is not None and baseline > 0):
+                change_pct = (item["min_unit"] - baseline) * 100 / baseline
             rows.append({
                 "id": item["id"], "name": item["name"], "name_zh": zh, "category": item["category"],
                 "vendor_sell": item["vendor_sell"], "observed_at": iso(item["observed_at"]),
                 "min_unit": item["min_unit"], "median_unit": item["median_unit"],
                 "quantity": item["quantity"], "listings": item["listings"],
-                "sold_per_day": item["sold_per_day"], "change_pct": item["change_pct"],
+                "sold_per_day": item["sold_per_day"], "change_pct": change_pct,
                 "is_ingredient": item["id"] in ingredients, "unavailable": False,
             })
         present = {row["id"] for row in rows}
@@ -100,8 +162,14 @@ def market(house: int, q: str = Query(default="", max_length=100), category: str
         rows.sort(key=lambda item: item["name"].casefold())
         run = execute(db, """SELECT * FROM collection_runs WHERE house_key=?
                       ORDER BY finished_at DESC, id DESC LIMIT 1""", (house,)).fetchone()
-        return {"items": rows, "snapshot_at": iso(selected_house["snapshot_at"]), "last_run": None if run is None else {
-            "at": iso(run["finished_at"]), "status": run["status"], "message": run["message"]}}
+        message = None if run is None else run["message"]
+        if message:
+            message = message.splitlines()[0]
+            if message.startswith(("Server error '", "Client error '")):
+                message = message.split(" for url ", 1)[0]
+        return {"items": rows, "recipe_prices": recipe_prices, "snapshot_at": snapshot_at,
+                "last_run": None if run is None else {
+                    "at": iso(run["finished_at"]), "status": run["status"], "message": message}}
 
 
 @app.get("/api/history/{house}/{item_id}")

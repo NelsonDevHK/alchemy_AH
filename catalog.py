@@ -306,7 +306,7 @@ def recipe_ingredients() -> dict[int, dict]:
     return ingredients
 
 
-def tracked_recipe_outputs() -> dict[int, dict]:
+def recipe_outputs() -> dict[int, dict]:
     outputs = {}
     for row in recipe_rows():
         item = row["item"]
@@ -314,12 +314,17 @@ def tracked_recipe_outputs() -> dict[int, dict]:
                 isinstance(item["item_id"], bool) or item["item_id"] <= 0 or
                 not isinstance(item.get("name"), str) or not item["name"].strip()):
             raise ValueError("Invalid recipe output")
-        if item.get("auctionable") is False or not TRACKED_RECIPE_OUTPUTS.search(item["name"]):
+        if item.get("auctionable") is False:
             continue
         item_id = item["item_id"]
         outputs[item_id] = {"id": item_id, "name": item["name"],
                             "name_zh": TRANSLATIONS.get(item_id) or item.get("name_zh")}
     return outputs
+
+
+def tracked_recipe_outputs() -> dict[int, dict]:
+    return {item_id: item for item_id, item in recipe_outputs().items()
+            if TRACKED_RECIPE_OUTPUTS.search(item["name"])}
 
 
 def category(item: dict) -> str | None:

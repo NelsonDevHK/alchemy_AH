@@ -1,7 +1,7 @@
 const strings = {
   en: {
     language: "Language", eyebrow: "AUCTION INTELLIGENCE / US", title: "The alchemy market",
-    market: "Market", priceHistory: "PRICE HISTORY",
+    marketName: "US PvP Alliance · ID 110", priceHistory: "PRICE HISTORY",
     selectItem: "Select an item", candles: "CANDLES", lowest: "Lowest / unit",
     listed: "Listed units", estimated: "Est. disappeared auctions / day", chartEmpty: "Select an item to see its price history.",
     noHistory: "No recorded history yet.", chartNote: "Daily candles use observed hourly minimum prices, not actual sales or intrahour highs and lows.",
@@ -9,6 +9,7 @@ const strings = {
     quantity: "Quantity", duration: "Duration", estimatedDeposit: "Estimated deposit",
     depositNote: "Alliance/Horde only. Rounding is unverified. Returned on sale; lost on expiry or cancellation.",
     overview: "MARKET OVERVIEW", heatmap: "Market heatmap",
+    changeNote: "Daily change compares the lowest listing with yesterday's last recorded price, or today's first if unavailable (US Pacific). Green rises; red falls; neutral is unchanged or unavailable.",
     estimateNote: "HOT marks the top 10 by estimated disappeared auctions per day. Estimates include cancellations, not confirmed sales or item units.",
     credit: "Data by", disclaimer: "Not affiliated with Blizzard.", fontLicense: "Font license", search: "Search items or ID",
     all: "All", favorites: "Favorites", ingredients: "Ingredients", herb: "Herbs", potion: "Potions", elixir: "Elixirs", vial: "Vials", flask: "Flasks",
@@ -18,21 +19,24 @@ const strings = {
     storageError: "Favorites could not be saved in this browser", noFavorites: "No matching favorites. Right-click a tile or use its star to add one.",
     alchemy: "ALCHEMY", recipes: "Alchemy recipes", openRecipes: "Open recipes", closeRecipes: "Close recipes",
     recipeSearch: "Search recipes or ingredients", recipeLoading: "Loading recipes…", recipeEmpty: "No matching recipes.",
-    recipePriceLoading: "Loading market prices…", recipePriceError: "Unable to load market prices",
     recipeFavoritesOnly: "Favorite recipes only", noFavoriteRecipes: "No matching favorite recipes. Use a recipe's star to add one.",
     recipeStorageError: "Recipe favorites could not be saved in this browser", recipeIdUnavailable: "Recipe ID unavailable",
     recipeError: "Unable to load recipes", recipeCount: "recipes", recipeYield: "Produces", recipeUpdated: "Price snapshot",
     recipeCost: "Ingredient cost", recipeSale: "Lowest listing value", recipeCut: "AH cut (5%)",
     recipeProfit: "Profit if sold", recipeDeposit2: "Deposit lost if unsold (2h)", recipeDeposit8: "Deposit lost if unsold (8h)",
-    noResults: "No matching items.", noHouses: "No markets collected yet. Start the collector as described in the README.",
+    noResults: "No matching items.", noHouses: "US PvP Alliance (ID 110) has not been collected. Start the collector as described in the README.",
     loading: "Loading market...", lastUpdate: "Last item update", stale: "STALE", noCollectedPrice: "No collected price",
     runOk: "Last collection", runError: "Collection failed", sourceError: "Unable to load data",
     noDeposit: "Deposit unavailable for this market or item.", unknown: "Unknown", samples: "observations",
     snapshot: "Market snapshot", localTime: "local", pacificTime: "US Pacific",
+    refresh: "Refresh market", refreshOffline: "Collector offline. Start the collector to refresh.",
+    refreshRunning: "Refreshing market…", refreshQueued: "Refresh queued…", refreshWait: "Next refresh in",
+    refreshReady: "Automatic refresh every 5 minutes; manual refresh limited to once every 2 minutes.",
+    refreshError: "Refresh failed",
   },
   "zh-Hant": {
     language: "語言", eyebrow: "拍賣市場情報 / 美服", title: "鍊金市場",
-    market: "拍賣市場", priceHistory: "價格紀錄",
+    marketName: "美服 PvP 聯盟 · ID 110", priceHistory: "價格紀錄",
     selectItem: "選擇物品", candles: "日線蠟燭圖", lowest: "最低單價",
     listed: "上架數量", estimated: "每日估計消失拍賣數", chartEmpty: "選擇物品以查看價格紀錄。",
     noHistory: "尚無歷史紀錄。", chartNote: "日線根據每小時觀察到的最低價格計算，並非實際成交價或小時內最高及最低價。",
@@ -40,6 +44,7 @@ const strings = {
     quantity: "數量", duration: "上架時間", estimatedDeposit: "預估押金",
     depositNote: "僅適用聯盟／部落。捨入方式尚未驗證。售出退還；到期或取消則損失押金。",
     overview: "市場概覽", heatmap: "市場熱力圖",
+    changeNote: "每日變動比較最低上架價與昨日最後紀錄，若無則比較今日第一筆紀錄（美國太平洋時間）。綠色為上漲，紅色為下跌，中性色為持平或無資料。",
     estimateNote: "熱門標記依每日估計消失拍賣數排名前十；估計包含取消的拍賣，並非確定成交或物品數量。",
     credit: "資料來源：", disclaimer: "本程式與 Blizzard 無關。", fontLicense: "字型授權", search: "搜尋物品或 ID",
     all: "全部", favorites: "最愛", ingredients: "材料", herb: "草藥", potion: "藥水", elixir: "藥劑", vial: "藥瓶", flask: "精煉藥劑",
@@ -49,25 +54,28 @@ const strings = {
     storageError: "無法在此瀏覽器儲存最愛", noFavorites: "沒有符合的最愛。右鍵點擊物品或使用星號加入。",
     alchemy: "鍊金術", recipes: "鍊金術配方", openRecipes: "開啟配方", closeRecipes: "關閉配方",
     recipeSearch: "搜尋配方或材料", recipeLoading: "正在載入配方…", recipeEmpty: "沒有符合的配方。",
-    recipePriceLoading: "正在載入市場價格…", recipePriceError: "無法載入市場價格",
     recipeFavoritesOnly: "只顯示最愛配方", noFavoriteRecipes: "沒有符合的最愛配方。使用配方的星號加入最愛。",
     recipeStorageError: "無法在此瀏覽器儲存最愛配方", recipeIdUnavailable: "配方 ID 不可用",
     recipeError: "無法載入配方", recipeCount: "個配方", recipeYield: "產量", recipeUpdated: "價格快照",
     recipeCost: "材料成本", recipeSale: "最低上架價值", recipeCut: "拍賣手續費（5%）",
     recipeProfit: "售出後利潤", recipeDeposit2: "未售出損失押金（2 小時）", recipeDeposit8: "未售出損失押金（8 小時）",
-    noResults: "沒有符合的物品。", noHouses: "尚未收集市場資料，請依 README 啟動收集器。",
+    noResults: "沒有符合的物品。", noHouses: "尚未收集美服 PvP 聯盟（ID 110）的市場資料，請依 README 啟動收集器。",
     loading: "正在載入市場...", lastUpdate: "物品最後更新", stale: "資料過期", noCollectedPrice: "尚無收集價格",
     runOk: "最後收集時間", runError: "收集失敗", sourceError: "無法載入資料",
     noDeposit: "此市場或物品無法計算押金。", unknown: "未知", samples: "筆觀察資料",
     snapshot: "市場快照", localTime: "本地時間", pacificTime: "美國太平洋時間",
+    refresh: "更新市場", refreshOffline: "收集器離線，請啟動收集器以更新。",
+    refreshRunning: "正在更新市場…", refreshQueued: "更新已排隊…", refreshWait: "下次可更新時間",
+    refreshReady: "每 5 分鐘自動更新；手動更新最少相隔 2 分鐘。",
+    refreshError: "更新失敗",
   },
 };
 const $ = selector => document.querySelector(selector);
 const language = new URLSearchParams(location.search).get("lang") === "zh-Hant" ? "zh-Hant" : "en";
-const house = $("#house");
 const search = $("#search");
 const tiles = $("#tiles");
 let houses = [];
+let houseKey = "";
 let items = [];
 let filter = "all";
 let marketVersion = 0;
@@ -75,17 +83,17 @@ let recipeVersion = 0;
 let recipes = [];
 let recipeLoading = false;
 let recipeError = "";
-let recipePriceLoading = false;
-let recipePriceError = "";
-let recipeAsOf = null;
 let recipeMarketPrices = new Map();
-const recipeCache = new Map();
+let recipeCatalog = null;
 let lastRun = null;
 let snapshotAt = null;
 let statusError = "";
 let loading = false;
 let storageError = false;
 let recipeStorageError = false;
+let refreshRequesting = false;
+let refreshPollVersion = 0;
+const refreshFinished = new Map();
 let favorites = new Set();
 let recipeFavorites = new Set();
 try {
@@ -109,11 +117,55 @@ const t = key => strings[language][key];
 const displayName = item => item.name_zh || item.name;
 const time = value => value ? `${new Date(value).toLocaleString(language)} (${t("localTime")}) · ${new Date(value).toLocaleString(language, {timeZone:"America/Los_Angeles", timeZoneName:"short"})} (${t("pacificTime")})` : t("unknown");
 
-async function get(path) {
-  const response = await fetch(path);
+async function get(path, options = {}) {
+  const response = await fetch(path, options);
   const data = await response.json();
   if (!response.ok) throw new Error(data.detail || data.error || `HTTP ${response.status}`);
   return data;
+}
+
+async function pollRefresh() {
+  const key = houseKey;
+  if (!key) return;
+  const version = ++refreshPollVersion;
+  try {
+    const state = await get(`/api/refresh/${encodeURIComponent(key)}`, {cache:"no-store"});
+    if (version !== refreshPollVersion || key !== houseKey) return;
+    const previous = refreshFinished.get(key);
+    refreshFinished.set(key, state.finished_at);
+    if (previous !== undefined && state.finished_at != null && state.finished_at !== previous) {
+      loadMarket();
+    }
+    $("#refresh-market").disabled = refreshRequesting || !state.online || state.running || state.pending || state.retry_after > 0;
+    $("#refresh-status").textContent = !state.online ? t("refreshOffline") :
+      state.running ? t("refreshRunning") : state.pending ? t("refreshQueued") :
+      state.retry_after ? `${t("refreshWait")}: ${state.retry_after}s` : t("refreshReady");
+  } catch (error) {
+    if (version === refreshPollVersion && key === houseKey) {
+      $("#refresh-market").disabled = true;
+      $("#refresh-status").textContent = `${t("refreshError")}: ${error.message}`;
+    }
+  }
+}
+
+async function requestMarketRefresh() {
+  const key = houseKey;
+  if (!key || refreshRequesting) return;
+  refreshRequesting = true;
+  $("#refresh-market").disabled = true;
+  try {
+    const response = await fetch(`/api/refresh/${encodeURIComponent(key)}`, {
+      method:"POST", headers:{"X-Requested-With":"XMLHttpRequest"},
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || `HTTP ${response.status}`);
+    $("#refresh-status").textContent = t("refreshQueued");
+    refreshRequesting = false;
+    await pollRefresh();
+  } catch (error) {
+    refreshRequesting = false;
+    if (key === houseKey) $("#refresh-status").textContent = `${t("refreshError")}: ${error.message}`;
+  }
 }
 
 function message() {
@@ -195,7 +247,7 @@ function renderTiles() {
     card.className = `tile-card size-${size}`;
     const button = document.createElement("button");
     button.type = "button";
-    button.className = `tile ${item.change_pct == null ? "" : item.change_pct >= 0 ? "up" : "down"}`;
+    button.className = `tile ${item.change_pct == null || item.change_pct === 0 ? "" : item.change_pct > 0 ? "up" : "down"}`;
     const identity = document.createElement("span");
     identity.className = "tile-identity";
     const labels = document.createElement("span");
@@ -227,7 +279,7 @@ function renderTiles() {
       button.appendChild(hot);
     }
     button.addEventListener("click", () => {
-      location.href = `/history?${new URLSearchParams({house:house.value, item:item.id, lang:language})}`;
+      location.href = `/history?${new URLSearchParams({house:houseKey, item:item.id, lang:language})}`;
     });
     const star = document.createElement("button");
     star.type = "button";
@@ -250,7 +302,7 @@ function recipePrices(recipe) {
     ? recipe.reagents.reduce((sum, reagent) => sum + reagent.quantity * recipeMarketPrices.get(reagent.item_id), 0) : null;
   const unitPrice = recipe.item.auctionable === false ? null : recipeMarketPrices.get(recipe.item.item_id);
   const gross = valid(quantity) && quantity > 0 && valid(unitPrice) ? quantity * unitPrice : null;
-  const selectedHouse = houses.find(entry => String(entry.key) === house.value);
+  const selectedHouse = houses.find(entry => String(entry.key) === houseKey);
   const supportedHouse = selectedHouse && ["Alliance", "Horde"].includes(selectedHouse.faction);
   const vendor = supportedHouse && recipe.item.auctionable !== false && valid(quantity) && quantity > 0 && valid(recipe.item.sell_price)
     ? quantity * recipe.item.sell_price : null;
@@ -314,9 +366,7 @@ function renderRecipes() {
       .filter(Boolean).join(" ").toLocaleLowerCase();
     return (!favoritesOnly || recipeFavorites.has(recipe.recipe_id)) && (!term || searchable.includes(term));
   });
-  const priceStatus = recipePriceLoading ? t("recipePriceLoading") :
-    recipePriceError ? `${t("recipePriceError")}: ${recipePriceError}` :
-    recipeAsOf ? `${t("recipeUpdated")}: ${time(recipeAsOf)}` : "";
+  const priceStatus = snapshotAt ? `${t("recipeUpdated")}: ${time(snapshotAt)}` : "";
   $("#recipe-status").textContent = [matching.length ? `${matching.length} ${t("recipeCount")}` :
     t(favoritesOnly ? "noFavoriteRecipes" : "recipeEmpty"), priceStatus].filter(Boolean).join(" · ");
   for (const recipe of matching) {
@@ -334,7 +384,7 @@ function renderRecipes() {
     const labels = document.createElement("div");
     const title = document.createElement(product ? "a" : "strong");
     title.textContent = display;
-    if (product) title.href = `/history?${new URLSearchParams({house:house.value, item:product.id, lang:language})}`;
+    if (product) title.href = `/history?${new URLSearchParams({house:houseKey, item:product.id, lang:language})}`;
     labels.appendChild(title);
     if (productZh) {
       const englishLabel = document.createElement("div");
@@ -394,91 +444,55 @@ function renderRecipes() {
 }
 
 async function loadRecipes() {
-  const key = house.value;
+  const key = houseKey;
   if (!key) return;
   const version = ++recipeVersion;
-  const cached = recipeCache.get(key);
-  if (cached && Date.now() - cached.at < 3600000) {
-    recipes = cached.rows; recipeAsOf = cached.asOf; recipeMarketPrices = cached.prices;
-    recipeLoading = false; recipeError = ""; recipePriceLoading = false; recipePriceError = ""; renderRecipes(); return;
+  if (recipeCatalog) {
+    recipes = recipeCatalog;
+    recipeLoading = false;
+    recipeError = "";
+    renderRecipes();
+    return;
   }
-  recipes = []; recipeAsOf = null; recipeMarketPrices = new Map(); recipeLoading = true; recipeError = "";
-  recipePriceLoading = false; recipePriceError = ""; renderRecipes();
+  recipes = []; recipeLoading = true; recipeError = ""; renderRecipes();
   try {
     const data = await get("/api/recipes");
     if (version !== recipeVersion) return;
     if (!Array.isArray(data.rows) || !data.rows.every(row => row.item && Array.isArray(row.reagents))) {
       throw new Error("Invalid local recipe catalog");
     }
-    const relevant = data.rows;
-    recipes = relevant;
-    recipeLoading = false;
-    recipePriceLoading = true;
-    renderRecipes();
-    const ids = [...new Set(relevant.flatMap(row => [row.item.item_id, ...row.reagents.map(reagent => reagent.item_id)])
-      .filter(id => Number.isSafeInteger(id) && id > 0))];
-    const prices = new Map();
-    let priceAsOf = null;
-    let requested = false;
-    for (let start = 0; start < ids.length; start += 100) {
-      const batch = ids.slice(start, start + 100);
-      let marketOffset = 0;
-      let marketTotal;
-      do {
-        if (requested) await new Promise(resolve => setTimeout(resolve, 1200));
-        if (version !== recipeVersion) return;
-        const query = new URLSearchParams({ids:batch.join(","), limit:200, offset:marketOffset});
-        const market = await get(`https://forever-ah.com/v1/houses/${encodeURIComponent(key)}/market?${query}`);
-        requested = true;
-        if (version !== recipeVersion) return;
-        if (!Array.isArray(market.rows) || !Number.isInteger(market.total) || market.total < 0 ||
-            marketOffset + market.rows.length > market.total || !market.as_of ||
-            market.house?.house_key !== Number(key) || !Number.isFinite(Date.parse(market.as_of)) ||
-            (priceAsOf && Date.parse(priceAsOf) !== Date.parse(market.as_of)) ||
-            (!market.rows.length && marketOffset < market.total)) {
-          throw new Error("Incomplete or inconsistent market price data");
-        }
-        priceAsOf = market.as_of;
-        marketTotal = market.total;
-        for (const entry of market.rows) {
-          const current = entry.current;
-          if (batch.includes(entry.item?.item_id) && current &&
-              Date.parse(current.ts) === Date.parse(priceAsOf) &&
-              Number.isSafeInteger(current.min_unit) && current.min_unit >= 0) {
-            prices.set(entry.item.item_id, current.min_unit);
-          }
-        }
-        marketOffset += market.rows.length;
-      } while (marketOffset < marketTotal);
-    }
-    recipes = relevant;
-    recipeAsOf = priceAsOf;
-    recipeMarketPrices = prices;
-    recipeCache.set(key, {at:Date.now(), asOf:priceAsOf, rows:recipes, prices});
+    recipeCatalog = data.rows;
+    recipes = recipeCatalog;
   } catch (error) {
-    if (version === recipeVersion) {
-      if (recipeLoading) recipeError = error.message;
-      else recipePriceError = error.message;
-    }
+    if (version === recipeVersion) recipeError = error.message;
   } finally {
-    if (version === recipeVersion) { recipeLoading = false; recipePriceLoading = false; renderRecipes(); }
+    if (version === recipeVersion) { recipeLoading = false; renderRecipes(); }
   }
 }
 
 async function loadMarket() {
-  if (!house.value) return;
+  if (!houseKey) return;
   const version = ++marketVersion;
   loading = true; statusError = ""; message();
   try {
-    const data = await get(`/api/market?house=${encodeURIComponent(house.value)}`);
+    const data = await get(`/api/market?house=${encodeURIComponent(houseKey)}`, {cache:"no-store"});
     if (version !== marketVersion) return;
+    if (!Array.isArray(data.items) || !data.recipe_prices || typeof data.recipe_prices !== "object" ||
+        Array.isArray(data.recipe_prices)) throw new Error("Invalid market prices");
+    const priceEntries = Object.entries(data.recipe_prices);
+    if (!priceEntries.every(([id, price]) => /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id)) &&
+        Number.isSafeInteger(price) && price >= 0)) throw new Error("Invalid market prices");
     items = data.items;
     snapshotAt = data.snapshot_at;
+    recipeMarketPrices = new Map(priceEntries.map(([id, price]) => [Number(id), price]));
     lastRun = data.last_run;
     renderTiles();
     loadRecipes();
   } catch (error) {
-    if (version === marketVersion) { statusError = error.message; items = []; renderTiles(); renderRecipes(); }
+    if (version === marketVersion) {
+      statusError = error.message; items = []; snapshotAt = null; recipeMarketPrices = new Map();
+      renderTiles(); renderRecipes();
+    }
   } finally {
     if (version === marketVersion) { loading = false; message(); }
   }
@@ -486,31 +500,21 @@ async function loadMarket() {
 
 async function loadHouses() {
   try {
-    const previousHouse = house.value || new URLSearchParams(location.search).get("house");
-    houses = await get("/api/houses");
-    house.replaceChildren();
-    for (const item of houses) {
-      const option = document.createElement("option");
-      option.value = item.key;
-      house.appendChild(option);
+    const available = await get("/api/houses");
+    houses = available.filter(item => item.key === 2 && item.house_id === 110);
+    houseKey = houses.length ? String(houses[0].key) : "";
+    if (houseKey) {
+      await loadMarket();
+      pollRefresh();
+    } else {
+      ++marketVersion; ++recipeVersion; ++refreshPollVersion;
+      items = []; recipes = []; recipeMarketPrices = new Map(); lastRun = null; snapshotAt = null;
+      loading = false; recipeLoading = false; statusError = ""; recipeError = "";
+      $("#refresh-market").disabled = true;
+      $("#refresh-status").textContent = "";
+      renderTiles(); renderRecipes(); message();
     }
-    if (houses.some(item => String(item.key) === previousHouse)) house.value = previousHouse;
-    renderHouseLabels();
-    if (houses.length) await loadMarket();
-    else message();
   } catch (error) { statusError = error.message; message(); }
-}
-
-function renderHouseLabels() {
-  const zhNames = {"Normal": "普通", "Hardcore (unconfirmed)": "硬派（未確認）", "RP": "角色扮演",
-    "RP-PvP": "角色扮演 PvP", "Alliance": "聯盟", "Horde": "部落", "Blackwater": "黑水"};
-  for (const option of house.options) {
-    const item = houses.find(entry => String(entry.key) === option.value);
-    if (!item) continue;
-    const ruleset = language === "zh-Hant" ? zhNames[item.ruleset] || item.ruleset : item.ruleset;
-    const faction = language === "zh-Hant" ? zhNames[item.faction] || item.faction : item.faction;
-    option.textContent = `${ruleset} · ${faction} (ID ${item.house_id})`;
-  }
 }
 
 function setRecipeDrawer(open) {
@@ -542,7 +546,7 @@ function setLanguage() {
   search.setAttribute("aria-label", t("search"));
   $("#recipe-search").placeholder = t("recipeSearch");
   $("#recipe-search").setAttribute("aria-label", t("recipeSearch"));
-  updateRecipeToggle(); renderHouseLabels(); message(); renderFilters(); renderTiles(); renderRecipes();
+  updateRecipeToggle(); message(); renderFilters(); renderTiles(); renderRecipes();
 }
 
 $("#recipe-toggle").addEventListener("click", () => setRecipeDrawer($("#recipe-drawer").inert));
@@ -550,13 +554,7 @@ $("#recipe-close").addEventListener("click", () => setRecipeDrawer(false));
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !$("#recipe-drawer").inert) setRecipeDrawer(false);
 });
-house.addEventListener("change", () => {
-  items = []; recipes = []; recipeAsOf = null; recipeMarketPrices = new Map(); lastRun = null; snapshotAt = null; recipeError = "";
-  recipeLoading = false; recipePriceLoading = false; recipePriceError = "";
-  ++recipeVersion;
-  renderTiles(); renderRecipes();
-  loadMarket();
-});
+$("#refresh-market").addEventListener("click", requestMarketRefresh);
 search.addEventListener("input", renderTiles);
 $("#size-by").addEventListener("change", renderTiles);
 $("#recipe-search").addEventListener("input", renderRecipes);
@@ -564,3 +562,4 @@ $("#recipe-favorites-only").addEventListener("change", renderRecipes);
 setLanguage();
 loadHouses();
 setInterval(loadHouses, 5 * 60 * 1000);
+setInterval(pollRefresh, 5 * 1000);

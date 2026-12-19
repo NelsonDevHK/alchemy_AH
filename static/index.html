@@ -5,18 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Forever Market</title>
   <link rel="icon" href="/favicon.ico?v=1" type="image/x-icon">
-  <link rel="stylesheet" href="/assets/style.css?v=9">
+  <link rel="stylesheet" href="/assets/style.css?v=11">
   <script src="/assets/common.js" defer></script>
-  <script src="/assets/app.js?v=11" defer></script>
+  <script src="/assets/app.js?v=15" defer></script>
 </head>
 <body>
   <main class="shell market-shell">
-    <div class="page-heading"><div><p class="eyebrow" data-i18n="eyebrow">AUCTION INTELLIGENCE / US</p><h1 data-i18n="title">The alchemy market</h1></div><div class="market-control"><label for="house" data-i18n="market">Market</label><select id="house"></select></div></div>
+    <div class="page-heading"><div><p class="eyebrow" data-i18n="eyebrow">AUCTION INTELLIGENCE / US</p><h1 data-i18n="title">The alchemy market</h1></div><p class="region" data-i18n="marketName">US PvP Alliance · ID 110</p></div>
+    <div class="refresh-controls"><button id="refresh-market" type="button" disabled data-i18n="refresh">Refresh market</button><span id="refresh-status" role="status" class="muted"></span></div>
     <p id="status" role="status" class="notice"></p>
     <p id="icon-cache-status" role="status" class="notice" hidden></p>
     <div class="dashboard market-dashboard">
       <section class="panel market-panel">
         <div class="panel-head"><div><p class="eyebrow" data-i18n="overview">MARKET OVERVIEW</p><h2 data-i18n="heatmap">Market heatmap</h2></div><input id="search" type="search" placeholder="Search items or ID" aria-label="Search items or ID"></div>
+        <p class="footnote" data-i18n="changeNote">Daily change compares the lowest listing with yesterday's last recorded price, or today's first if unavailable (US Pacific). Green rises; red falls; neutral is unchanged or unavailable.</p>
         <div class="heatmap-controls">
           <div id="filters" class="filters"></div>
           <label class="size-control"><span data-i18n="sizeBy">Size by</span><select id="size-by"><option value="price" data-i18n="sizePrice">Price</option><option value="activity" data-i18n="sizeActivity">Estimated activity</option><option value="gainers" data-i18n="sizeGainers">Increase %</option><option value="losers" data-i18n="sizeLosers">Decrease %</option><option value="equal" data-i18n="sizeEqual">Equal</option></select></label>

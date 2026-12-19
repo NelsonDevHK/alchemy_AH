@@ -1,12 +1,15 @@
 import argparse
 import logging
 import os
+import threading
 import time
+import uuid
 from datetime import datetime, timezone
 
 import httpx
-from catalog import category, recipe_ingredients, tracked_recipe_outputs
+from catalog import category, recipe_ingredients, recipe_outputs
 from db import connection, execute, init_db
+from refresh import assert_owner, begin_collection, finish_collection, heartbeat, release
 
 
 log = logging.getLogger("collector")
@@ -110,10 +113,12 @@ def fetch_market(provider: Provider, house_key: int, tracked_ids: set[int]) -> t
 
 
 def save_market(house: dict, rows: list[dict], ingredient_ids: set[int] | None = None,
-                output_ids: set[int] | None = None) -> int:
+                output_ids: set[int] | None = None, owner: str | None = None) -> int:
     inserted = 0
     with connection() as db:
         house_key = house["house_key"]
+        if owner is not None:
+            assert_owner(db, house_key, owner)
         snapshot_at = parse_time(house["_snapshot"]).isoformat()
         execute(db, """INSERT INTO houses (key, house_id, name, snapshot_at) VALUES (?, ?, ?, ?)
             ON CONFLICT (key) DO UPDATE SET house_id=excluded.house_id,
@@ -153,17 +158,18 @@ def save_market(house: dict, rows: list[dict], ingredient_ids: set[int] | None =
     return inserted
 
 
-def collect_once(keys: list[int]) -> bool:
+def collect_once(keys: list[int], owner: str | None = None) -> bool:
     provider = Provider()
     ok = True
     try:
         for key in keys:
             try:
                 ingredient_ids = set(recipe_ingredients())
-                output_ids = set(tracked_recipe_outputs())
+                output_ids = set(recipe_outputs())
                 house, rows = fetch_market(provider, key, ingredient_ids | output_ids)
-                count = save_market(house, rows, ingredient_ids, output_ids)
-                log.info("House %s: saved %s new observations from %s matching items", key, count, len(rows))
+                count = save_market(house, rows, ingredient_ids, output_ids, owner)
+                log.info("House %s: snapshot %s; saved %s new observations from %s matching items",
+                         key, house["_snapshot"], count, len(rows))
             except (httpx.HTTPError, OSError, ValueError, KeyError, TypeError) as exc:
                 ok = False
                 log.exception("House %s collection failed", key)
@@ -177,21 +183,56 @@ def collect_once(keys: list[int]) -> bool:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Fetch Forever AH snapshots")
-    parser.add_argument("--loop", action="store_true", help="Repeat every hour for local use")
+    parser.add_argument("--loop", action="store_true", help="Collect every five minutes and process refresh requests")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     keys = [int(value.strip()) for value in os.environ.get("HOUSE_KEYS", "2").split(",") if value.strip()]
     if not keys or any(key <= 0 for key in keys):
         raise ValueError("HOUSE_KEYS must contain positive provider house keys")
     init_db()
-    while True:
-        start = time.monotonic()
-        success = collect_once(keys)
-        if not args.loop:
-            if not success:
-                raise SystemExit(1)
-            return
-        time.sleep(max(0, 3600 - (time.monotonic() - start)))
+    if not args.loop:
+        if not collect_once(keys):
+            raise SystemExit(1)
+        return
+    run_loop(keys)
+
+
+def run_loop(keys: list[int]) -> None:
+    owner = uuid.uuid4().hex
+    heartbeat(keys, owner)
+    stopped = threading.Event()
+
+    def renew() -> None:
+        while not stopped.wait(10):
+            try:
+                heartbeat(keys, owner)
+            except Exception:
+                log.exception("Collector heartbeat failed; stopping to avoid overlapping collectors")
+                stopped.set()
+
+    thread = threading.Thread(target=renew, daemon=True)
+    thread.start()
+    try:
+        while not stopped.is_set():
+            for key in keys:
+                if stopped.is_set():
+                    break
+                if begin_collection(key, owner):
+                    success = False
+                    started = time.monotonic()
+                    log.info("House %s: collection started (automatic interval: 5 minutes)", key)
+                    try:
+                        success = collect_once([key], owner)
+                    finally:
+                        finish_collection(key, owner, success)
+                        log.info("House %s: collection %s in %.1f seconds", key,
+                                 "completed" if success else "failed", time.monotonic() - started)
+            stopped.wait(2)
+        raise RuntimeError("Collector heartbeat stopped")
+    finally:
+        stopped.set()
+        thread.join()
+        release(keys, owner)
 
 
 if __name__ == "__main__":

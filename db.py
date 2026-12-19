@@ -62,6 +62,11 @@ def init_db():
             f"""CREATE TABLE IF NOT EXISTS collection_runs (
                 id {serial}, house_key INTEGER NOT NULL, finished_at VARCHAR(40) NOT NULL,
                 status VARCHAR(10) NOT NULL, message VARCHAR(500))""",
+            """CREATE TABLE IF NOT EXISTS refresh_state (
+                house_key INTEGER PRIMARY KEY, owner VARCHAR(64), heartbeat BIGINT,
+                requested_at BIGINT, pending INTEGER NOT NULL DEFAULT 0,
+                started_at BIGINT, finished_at BIGINT, running INTEGER NOT NULL DEFAULT 0,
+                result VARCHAR(10))""",
             "CREATE INDEX IF NOT EXISTS ix_observations_house_item_time ON observations(house_key, item_id, observed_at)",
             "CREATE INDEX IF NOT EXISTS ix_collection_runs_house_time ON collection_runs(house_key, finished_at)",
         ]

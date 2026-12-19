@@ -2,6 +2,7 @@ import os
 import json
 import sqlite3
 import tempfile
+import threading
 import unittest
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
@@ -15,12 +16,142 @@ from fastapi.testclient import TestClient
 TEMP = tempfile.TemporaryDirectory()
 os.environ["DATABASE_URL"] = "sqlite:///" + str(Path(TEMP.name) / "test.db").replace("\\", "/")
 
-from app import app  # noqa: E402
-from catalog import category, tracked_recipe_outputs  # noqa: E402
-from collector import fetch_market, save_market  # noqa: E402
+from app import app, pacific_day_bounds  # noqa: E402
+from catalog import category, recipe_outputs, tracked_recipe_outputs  # noqa: E402
+from collector import collect_once, fetch_market, save_market  # noqa: E402
+from collector import run_loop  # noqa: E402
 from db import connection, execute, init_db  # noqa: E402
 from icon_cache import preload, recipe_item_ids  # noqa: E402
 from recipe_catalog import CATALOG_PATH, build_catalog, prepare_recipes, write_catalog  # noqa: E402
+from refresh import begin_collection, finish_collection, heartbeat, release  # noqa: E402
+
+
+class RefreshTests(unittest.TestCase):
+    def setUp(self):
+        init_db()
+        self.now = 1_000_000
+        self.clock = patch("refresh.timestamp", side_effect=lambda: self.now)
+        self.clock.start()
+        self.addCleanup(self.clock.stop)
+        with connection() as db:
+            execute(db, "DELETE FROM refresh_state WHERE house_key=?", (91234,))
+            execute(db, """INSERT INTO houses (key, house_id, name, snapshot_at) VALUES (?, ?, ?, ?)
+                ON CONFLICT (key) DO UPDATE SET name=excluded.name""",
+                (91234, 110, "Test", datetime.now(timezone.utc).isoformat()))
+
+    def test_manual_refresh_is_shared_and_limited_to_two_minutes(self):
+        with TestClient(app) as client:
+            url = "/api/refresh/91234"
+            headers = {"X-Requested-With": "XMLHttpRequest"}
+            self.assertEqual(client.post(url, headers=headers).status_code, 503)
+            self.assertEqual(client.post(url).status_code, 403)
+            heartbeat([91234], "owner")
+            self.assertEqual(client.post(url, headers=headers).status_code, 202)
+            self.assertEqual(client.post(url, headers=headers).status_code, 409)
+            self.assertTrue(begin_collection(91234, "owner"))
+            self.assertEqual(client.post(url, headers=headers).status_code, 409)
+            self.now += 1
+            finish_collection(91234, "owner", True)
+            self.now = 1_119_999
+            heartbeat([91234], "owner")
+            response = client.post(url, headers=headers)
+            self.assertEqual(response.status_code, 429)
+            self.assertEqual(response.headers["retry-after"], "1")
+            self.now += 1
+            self.assertEqual(client.post(url, headers=headers).status_code, 202)
+            self.assertTrue(begin_collection(91234, "owner"))
+            self.assertEqual(client.get(url).json()["running"], True)
+
+    def test_auto_schedule_and_exclusive_collector_lease(self):
+        heartbeat([91234], "owner")
+        self.assertTrue(begin_collection(91234, "owner"))
+        with self.assertRaises(RuntimeError):
+            heartbeat([91234], "other")
+        finish_collection(91234, "owner", True)
+        self.now += 299_999
+        heartbeat([91234], "owner")
+        self.assertFalse(begin_collection(91234, "owner"))
+        self.now += 1
+        self.assertTrue(begin_collection(91234, "owner"))
+        self.now += 30_000
+        heartbeat([91234], "other")
+        self.assertFalse(begin_collection(91234, "owner"))
+        with self.assertRaises(RuntimeError):
+            save_market({"house_key": 91234, "house_id": 110, "name": "Stale",
+                         "_snapshot": datetime.now(timezone.utc).isoformat()}, [], owner="owner")
+        with connection() as db:
+            self.assertEqual(execute(db, "SELECT name FROM houses WHERE key=?", (91234,)).fetchone()["name"], "Test")
+        with self.assertRaises(RuntimeError):
+            finish_collection(91234, "owner", True)
+        release([91234], "owner")
+        self.assertFalse(begin_collection(91234, "owner"))
+        with self.assertRaises(RuntimeError):
+            heartbeat([91234], "owner")
+        release([91234], "other")
+        heartbeat([91234], "owner")
+
+    def test_unknown_house_and_stopped_collector(self):
+        with TestClient(app) as client:
+            self.assertEqual(client.get("/api/refresh/999999").status_code, 404)
+            heartbeat([91234], "owner")
+            self.now += 30_000
+            state = client.get("/api/refresh/91234").json()
+            self.assertFalse(state["online"])
+            self.assertEqual(client.post("/api/refresh/91234",
+                                         headers={"X-Requested-With": "XMLHttpRequest"}).status_code, 503)
+
+    def test_worker_handles_queued_refresh_and_saves_snapshot(self):
+        with connection() as db:
+            execute(db, "INSERT INTO refresh_state (house_key, started_at) VALUES (?, ?)", (91234, self.now - 121_000))
+        done = threading.Event()
+        errors = []
+        calls = []
+
+        def fake_collection(keys, owner):
+            calls.append(keys)
+            save_market({"house_key": keys[0], "house_id": 110, "name": "Fresh",
+                         "_snapshot": datetime.now(timezone.utc).isoformat()}, [], owner=owner)
+            done.set()
+            return True
+
+        def begin_or_stop(key, owner):
+            if done.is_set():
+                raise InterruptedError("test complete")
+            return begin_collection(key, owner)
+
+        def worker():
+            try:
+                run_loop([91234])
+            except InterruptedError:
+                pass
+            except Exception as exc:
+                errors.append(exc)
+
+        with patch("collector.collect_once", side_effect=fake_collection), \
+                patch("collector.begin_collection", side_effect=begin_or_stop), TestClient(app) as client:
+            thread = threading.Thread(target=worker, daemon=True)
+            thread.start()
+            try:
+                deadline = threading.Event()
+                for _ in range(100):
+                    if client.get("/api/refresh/91234").json()["online"]:
+                        break
+                    deadline.wait(.01)
+                response = client.post("/api/refresh/91234", headers={"X-Requested-With": "XMLHttpRequest"})
+                self.assertEqual(response.status_code, 202)
+                self.assertTrue(done.wait(5))
+            finally:
+                done.set()
+                thread.join(5)
+            self.assertFalse(thread.is_alive())
+            self.assertEqual(errors, [])
+            self.assertEqual(calls, [[91234]])
+            state = client.get("/api/refresh/91234").json()
+            self.assertFalse(state["running"])
+            self.assertFalse(state["online"])
+            self.assertEqual(state["result"], "ok")
+            with connection() as db:
+                self.assertEqual(execute(db, "SELECT name FROM houses WHERE key=?", (91234,)).fetchone()["name"], "Fresh")
 
 
 class MarketTests(unittest.TestCase):
@@ -109,6 +240,95 @@ class MarketTests(unittest.TestCase):
                              (10000, 10000, 10000, 10000))
             self.assertEqual(candle["samples"], 1)
 
+    def test_recipe_prices_use_current_snapshot_without_expanding_heatmap(self):
+        snapshot = datetime.now(timezone.utc)
+        house = {"house_key": 93, "house_id": 110, "name": "Test", "_snapshot": snapshot.isoformat()}
+        ghost = {"item": {"item_id": 8845, "name": "Ghost Mushroom", "item_class": "Trade Goods",
+                          "item_subclass": "Herb"}, "current": {"ts": snapshot.isoformat(), "min_unit": 2647}}
+        hidden_output = {"item": {"item_id": 8827, "name": "Draught of Water Walking",
+                                  "item_class": "Trade Goods", "item_subclass": "Other"},
+                         "current": {"ts": snapshot.isoformat(), "min_unit": 5000}}
+        stale = {"item": {"item_id": 3382, "name": "Minor Troll's Blood Elixir",
+                          "item_class": "Consumable", "item_subclass": "Elixirs"},
+                 "current": {"ts": (snapshot - timedelta(hours=1)).isoformat(), "min_unit": 1234}}
+        self.assertIn(8827, recipe_outputs())
+        self.assertNotIn(8827, tracked_recipe_outputs())
+        save_market(house, [ghost, hidden_output, stale], {8845}, {8827})
+        with TestClient(app) as client:
+            data = client.get("/api/market", params={"house": 93, "q": "8845"}).json()
+            self.assertEqual([item["id"] for item in data["items"]], [8845])
+            self.assertEqual(data["recipe_prices"]["8845"], 2647)
+            self.assertEqual(data["recipe_prices"]["8827"], 5000)
+            self.assertNotIn("3382", data["recipe_prices"])
+            all_items = client.get("/api/market", params={"house": 93}).json()["items"]
+            self.assertNotIn(8827, [item["id"] for item in all_items])
+
+    def test_daily_heatmap_change_uses_previous_close_or_today_open(self):
+        snapshot = datetime(2026, 1, 16, 15, tzinfo=timezone.utc)
+        house = {"house_key": 95, "house_id": 110, "name": "Test", "_snapshot": snapshot.isoformat()}
+        prices = {8845: 150, 3356: 50, 3357: 70, 3358: 100, 3359: 120, 3369: 100, 3370: 100}
+        rows = [
+            {"item": {"item_id": item_id, "name": f"Herb {item_id}", "item_subclass": "Herb"},
+             "current": {"ts": (snapshot - timedelta(hours=1) if item_id == 3369 else snapshot).isoformat(),
+                         "min_unit": price},
+             "median_change_pct": -55}
+            for item_id, price in prices.items()
+        ]
+        save_market(house, rows)
+        prior = [
+            (8845, "2026-01-15T10:00:00+00:00", 80),
+            (8845, "2026-01-16T07:59:59+00:00", 100),
+            (8845, "2026-01-16T08:01:00+00:00", 120),
+            (3356, "2026-01-16T07:00:00+00:00", 100),
+            (3357, "2026-01-16T09:00:00+00:00", 50),
+            (3359, "2026-01-14T07:00:00+00:00", 10),
+            (3369, "2026-01-16T07:00:00+00:00", 50),
+            (3370, "2026-01-16T07:00:00+00:00", 0),
+        ]
+        with connection() as db:
+            for item_id, timestamp, price in prior:
+                execute(db, "INSERT INTO observations (house_key, item_id, observed_at, min_unit) VALUES (?, ?, ?, ?)",
+                        (95, item_id, timestamp, price))
+        with patch("app.pacific_day_bounds", return_value=pacific_day_bounds(snapshot)), TestClient(app) as client:
+            items = {item["id"]: item for item in client.get("/api/market", params={"house": 95}).json()["items"]}
+            self.assertEqual(items[8845]["change_pct"], 50)
+            self.assertEqual(items[3356]["change_pct"], -50)
+            self.assertEqual(items[3357]["change_pct"], 40)
+            self.assertEqual(items[3358]["change_pct"], 0)
+            self.assertEqual(items[3359]["change_pct"], 0)
+            self.assertIsNone(items[3369]["change_pct"])
+            self.assertIsNone(items[3370]["change_pct"])
+            self.assertIsNone(items[13468]["change_pct"])
+        with patch("app.pacific_day_bounds", return_value=pacific_day_bounds(snapshot + timedelta(days=1))), TestClient(app) as client:
+            items = {item["id"]: item for item in client.get("/api/market", params={"house": 95}).json()["items"]}
+            self.assertIsNone(items[8845]["change_pct"])
+
+    def test_pacific_market_day_bounds_follow_daylight_saving(self):
+        previous, today, tomorrow = pacific_day_bounds(datetime(2026, 3, 8, 18, tzinfo=timezone.utc))
+        self.assertEqual((today - previous, tomorrow - today), (timedelta(days=1), timedelta(hours=23)))
+        previous, today, tomorrow = pacific_day_bounds(datetime(2026, 11, 1, 18, tzinfo=timezone.utc))
+        self.assertEqual((today - previous, tomorrow - today), (timedelta(days=1), timedelta(hours=25)))
+
+    def test_collector_requests_all_auctionable_recipe_outputs(self):
+        house = {"_snapshot": datetime.now(timezone.utc).isoformat()}
+        with patch("collector.Provider"), patch("collector.fetch_market", return_value=(house, [])) as fetch, \
+                patch("collector.save_market", return_value=0) as save:
+            self.assertTrue(collect_once([2]))
+        self.assertIn(8827, fetch.call_args.args[2])
+        self.assertIn(8827, save.call_args.args[3])
+
+    def test_market_shortens_http_errors_but_keeps_status(self):
+        house = {"house_key": 94, "house_id": 110, "name": "Test", "_snapshot": datetime.now(timezone.utc).isoformat()}
+        save_market(house, [])
+        error = ("Server error '503 Service Unavailable' for url 'https://example.invalid'\n"
+                 "For more information check: https://example.invalid/docs")
+        with connection() as db:
+            execute(db, "INSERT INTO collection_runs (house_key, finished_at, status, message) VALUES (?, ?, ?, ?)",
+                    (94, (datetime.now(timezone.utc) + timedelta(seconds=1)).isoformat(), "error", error))
+        with TestClient(app) as client:
+            run = client.get("/api/market", params={"house": 94}).json()["last_run"]
+            self.assertEqual(run["message"], "Server error '503 Service Unavailable'")
+
     def test_hourly_candles_group_observations_and_leave_gaps(self):
         first_hour = (datetime.now(timezone.utc) - timedelta(hours=4)).replace(minute=0, second=0, microsecond=0)
         house = {"house_key": 77, "house_id": 110, "name": "Test House", "_snapshot": first_hour.isoformat()}
@@ -170,8 +390,10 @@ class MarketTests(unittest.TestCase):
                 self.assertNotIn('id="language"', html)
             index = client.get("/")
             self.assertEqual(index.headers["cache-control"], "no-cache")
-            self.assertIn('src="/assets/app.js?v=11"', index.text)
-            self.assertEqual(client.get("/assets/app.js?v=11").headers["cache-control"], "no-cache")
+            self.assertIn('src="/assets/app.js?v=15"', index.text)
+            self.assertNotIn('id="house"', index.text)
+            self.assertIn("US PvP Alliance", index.text)
+            self.assertEqual(client.get("/assets/app.js?v=13").headers["cache-control"], "no-cache")
             for asset in ("history.js", "common.js", "favicon.svg", "Cinzel.ttf", "Cinzel-OFL.txt"):
                 self.assertEqual(client.get(f"/assets/{asset}").status_code, 200)
             self.assertEqual(client.get("/assets/not-allowed.txt").status_code, 404)
