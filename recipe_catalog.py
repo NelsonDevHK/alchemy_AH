@@ -1,7 +1,6 @@
 import argparse
 import json
 import os
-import re
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,14 +12,11 @@ from catalog import RECIPE_CATALOG_PATH, TRANSLATIONS
 DATA_DIR = Path(__file__).resolve().parent / "data"
 CATALOG_PATH = RECIPE_CATALOG_PATH
 EXTRA_PATH = DATA_DIR / "extra_recipes.json"
-EXCLUDED_OUTPUTS = re.compile(r"\b(?:bar|essence|acid)\b|\bfire oil\b", re.IGNORECASE)
 
 
 def prepare_recipes(recipes: list[dict]) -> list[dict]:
     result = []
     for recipe in recipes:
-        if EXCLUDED_OUTPUTS.search(recipe["item"]["name"]):
-            continue
         item = {key: value for key, value in recipe["item"].items() if key != "name_zh"}
         reagents = [{key: value for key, value in reagent.items() if key != "name_zh"}
                     for reagent in recipe["reagents"]]

@@ -5,7 +5,7 @@ import time
 from datetime import datetime, timezone
 
 import httpx
-from catalog import category, recipe_ingredients
+from catalog import category, recipe_ingredients, tracked_recipe_outputs
 from db import connection, execute, init_db
 
 
@@ -40,7 +40,7 @@ class Provider:
         self.client.close()
 
 
-def fetch_market(provider: Provider, house_key: int, ingredient_ids: set[int]) -> tuple[dict, list[dict]]:
+def fetch_market(provider: Provider, house_key: int, tracked_ids: set[int]) -> tuple[dict, list[dict]]:
     rows = []
     house = None
     snapshot = None
@@ -64,7 +64,7 @@ def fetch_market(provider: Provider, house_key: int, ingredient_ids: set[int]) -
                 if category(item) is None:
                     continue
                 current = entry.get("current")
-                if item["item_id"] in ingredient_ids and (
+                if item["item_id"] in tracked_ids and (
                         not current or parse_time(current["ts"]) != parse_time(snapshot)):
                     continue
                 rows.append(entry)
@@ -76,7 +76,7 @@ def fetch_market(provider: Provider, house_key: int, ingredient_ids: set[int]) -
     if house is None or not snapshot:
         raise ValueError("Provider returned no market snapshot timestamp")
     seen = {entry["item"]["item_id"] for entry in rows}
-    ids = sorted(ingredient_ids - seen)
+    ids = sorted(tracked_ids - seen)
     for start in range(0, len(ids), 100):
         batch = set(ids[start:start + 100])
         offset = 0
@@ -86,18 +86,18 @@ def fetch_market(provider: Provider, house_key: int, ingredient_ids: set[int]) -
                                 {"ids": ",".join(map(str, sorted(batch))), "limit": PAGE_SIZE, "offset": offset})
             if (data["house"]["region"] != "us" or data["house"]["house_type"] != "real" or
                     data["house"]["house_key"] != house_key or data["as_of"] != snapshot):
-                raise ValueError("Provider returned an inconsistent ingredient snapshot")
+                raise ValueError("Provider returned an inconsistent tracked-item snapshot")
             page = data["rows"]
             page_total = data["total"]
             if (not isinstance(page, list) or not isinstance(page_total, int) or isinstance(page_total, bool) or
                     page_total < 0 or (total is not None and total != page_total) or
                     offset + len(page) > page_total or (not page and offset < page_total)):
-                raise ValueError("Provider returned an incomplete ingredient page")
+                raise ValueError("Provider returned an incomplete tracked-item page")
             total = page_total
             for entry in page:
                 item_id = entry["item"]["item_id"]
                 if item_id not in batch or item_id in seen:
-                    raise ValueError("Provider returned a duplicate or unexpected ingredient")
+                    raise ValueError("Provider returned a duplicate or unexpected tracked item")
                 seen.add(item_id)
                 current = entry.get("current")
                 if current and parse_time(current["ts"]) == parse_time(snapshot):
@@ -109,7 +109,8 @@ def fetch_market(provider: Provider, house_key: int, ingredient_ids: set[int]) -
     return house, rows
 
 
-def save_market(house: dict, rows: list[dict], ingredient_ids: set[int] | None = None) -> int:
+def save_market(house: dict, rows: list[dict], ingredient_ids: set[int] | None = None,
+                output_ids: set[int] | None = None) -> int:
     inserted = 0
     with connection() as db:
         house_key = house["house_key"]
@@ -121,8 +122,9 @@ def save_market(house: dict, rows: list[dict], ingredient_ids: set[int] | None =
         for entry in rows:
             raw = entry["item"]
             current = entry.get("current")
-            item_category = category(raw) or ("ingredient" if ingredient_ids is not None and
-                                               raw["item_id"] in ingredient_ids else None)
+            item_category = category(raw) or (
+                "ingredient" if ingredient_ids is not None and raw["item_id"] in ingredient_ids else
+                "product" if output_ids is not None and raw["item_id"] in output_ids else None)
             if not current or item_category is None:
                 continue
             item_id = raw["item_id"]
@@ -135,13 +137,17 @@ def save_market(house: dict, rows: list[dict], ingredient_ids: set[int] | None =
             observed = parse_time(current["ts"]).isoformat()
             stats = entry.get("stats") or {}
             cursor = execute(db, """INSERT INTO observations
-                (house_key, item_id, observed_at, min_unit, median_unit, quantity, listings, sold_per_day, change_pct)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (house_key, item_id, observed_at, min_unit, median_unit, mean_unit, quantity, listings, sold_per_day, change_pct)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (house_key, item_id, observed_at) DO NOTHING""",
                 (house_key, item_id, observed, current.get("min_unit"), current.get("median_unit"),
-                 current.get("quantity"), current.get("listings"), stats.get("sold_per_day"),
+                 current.get("mean_unit"), current.get("quantity"), current.get("listings"), stats.get("sold_per_day"),
                  entry.get("median_change_pct")))
             inserted += cursor.rowcount
+            if cursor.rowcount == 0 and current.get("mean_unit") is not None:
+                execute(db, """UPDATE observations SET mean_unit=?
+                    WHERE house_key=? AND item_id=? AND observed_at=? AND mean_unit IS NULL""",
+                    (current["mean_unit"], house_key, item_id, observed))
         execute(db, "INSERT INTO collection_runs (house_key, finished_at, status) VALUES (?, ?, ?)",
                 (house_key, datetime.now(timezone.utc).isoformat(), "ok"))
     return inserted
@@ -154,8 +160,9 @@ def collect_once(keys: list[int]) -> bool:
         for key in keys:
             try:
                 ingredient_ids = set(recipe_ingredients())
-                house, rows = fetch_market(provider, key, ingredient_ids)
-                count = save_market(house, rows, ingredient_ids)
+                output_ids = set(tracked_recipe_outputs())
+                house, rows = fetch_market(provider, key, ingredient_ids | output_ids)
+                count = save_market(house, rows, ingredient_ids, output_ids)
                 log.info("House %s: saved %s new observations from %s matching items", key, count, len(rows))
             except (httpx.HTTPError, OSError, ValueError, KeyError, TypeError) as exc:
                 ok = False

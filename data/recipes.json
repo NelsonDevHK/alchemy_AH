@@ -2,7 +2,7 @@
   "source": "Forever AH and individually verified Wowhead Forever tooltips",
   "source_house": 2,
   "source_as_of": "2026-12-18T14:32:19Z",
-  "generated_at": "2026-12-18T16:03:39.783812+00:00",
+  "generated_at": "2026-12-18T17:27:22.995767+00:00",
   "rows": [
     {
       "recipe_id": 58410,
@@ -3921,13 +3921,13 @@
         {
           "item_id": 8839,
           "name": "Blindweed",
-          "quantity": 2,
+          "quantity": 1,
           "name_zh": "盲目草"
         },
         {
           "item_id": 8838,
           "name": "Sungrass",
-          "quantity": 2,
+          "quantity": 1,
           "name_zh": "太陽草"
         },
         {
@@ -5064,6 +5064,297 @@
         }
       ],
       "source_url": "https://nether.wowhead.com/tooltip/spell/17579?dataEnv=16&locale=0"
+    },
+    {
+      "recipe_id": 59405,
+      "recipe_name": "Transmute: Legionite",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 251290,
+        "name": "Legionite Bar",
+        "sell_price": 5000,
+        "name_zh": "軍團鋼錠"
+      },
+      "reagents": [
+        {
+          "item_id": 248819,
+          "name": "Fel Crystal",
+          "quantity": 1,
+          "name_zh": "惡魔水晶"
+        },
+        {
+          "item_id": 251291,
+          "name": "Heavy Thorium Bar",
+          "quantity": 1,
+          "name_zh": "沉重瑟銀錠"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9840,
+      "recipe_name": "Transmute: Arcanite",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 12360,
+        "name": "Arcanite Bar",
+        "sell_price": 5000,
+        "name_zh": "奧金錠"
+      },
+      "reagents": [
+        {
+          "item_id": 12363,
+          "name": "Arcane Crystal",
+          "quantity": 1,
+          "name_zh": "秘法水晶"
+        },
+        {
+          "item_id": 12359,
+          "name": "Thorium Bar",
+          "quantity": 1,
+          "name_zh": "瑟銀錠"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9945,
+      "recipe_name": "Transmute: Earth to Life",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 12803,
+        "name": "Living Essence",
+        "sell_price": 500,
+        "name_zh": "生命精華"
+      },
+      "reagents": [
+        {
+          "item_id": 7076,
+          "name": "Essence of Earth",
+          "quantity": 1,
+          "name_zh": "大地精華"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9947,
+      "recipe_name": "Transmute: Undeath to Water",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 7080,
+        "name": "Essence of Water",
+        "sell_price": 400,
+        "name_zh": "水之精華"
+      },
+      "reagents": [
+        {
+          "item_id": 12808,
+          "name": "Essence of Undeath",
+          "quantity": 1,
+          "name_zh": "死靈精華"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9944,
+      "recipe_name": "Transmute: Earth to Water",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 7080,
+        "name": "Essence of Water",
+        "sell_price": 400,
+        "name_zh": "水之精華"
+      },
+      "reagents": [
+        {
+          "item_id": 7076,
+          "name": "Essence of Earth",
+          "quantity": 1,
+          "name_zh": "大地精華"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9946,
+      "recipe_name": "Transmute: Fire to Earth",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 7076,
+        "name": "Essence of Earth",
+        "sell_price": 400,
+        "name_zh": "大地精華"
+      },
+      "reagents": [
+        {
+          "item_id": 7078,
+          "name": "Essence of Fire",
+          "quantity": 1,
+          "name_zh": "火焰精華"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6020,
+      "recipe_name": "Transmute: Iron to Gold",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 3577,
+        "name": "Gold Bar",
+        "sell_price": 600,
+        "name_zh": "金錠"
+      },
+      "reagents": [
+        {
+          "item_id": 3575,
+          "name": "Iron Bar",
+          "quantity": 1,
+          "name_zh": "鐵錠"
+        }
+      ]
+    },
+    {
+      "recipe_id": 6021,
+      "recipe_name": "Transmute: Mithril to Truesilver",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 6037,
+        "name": "Truesilver Bar",
+        "sell_price": 1250,
+        "name_zh": "真銀錠"
+      },
+      "reagents": [
+        {
+          "item_id": 3860,
+          "name": "Mithril Bar",
+          "quantity": 1,
+          "name_zh": "秘銀錠"
+        }
+      ]
+    },
+    {
+      "recipe_id": 54456,
+      "recipe_name": "Sulfuric Acid",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 249410,
+        "name": "Sulfuric Acid",
+        "sell_price": 125,
+        "name_zh": "硫酸"
+      },
+      "reagents": [
+        {
+          "item_id": 249391,
+          "name": "Pyrite",
+          "quantity": 2,
+          "name_zh": "黃鐵"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 4394,
+      "recipe_name": "Fire Oil",
+      "crafted_quantity": 2,
+      "item": {
+        "item_id": 6371,
+        "name": "Fire Oil",
+        "sell_price": 12,
+        "name_zh": "火焰之油"
+      },
+      "reagents": [
+        {
+          "item_id": 6359,
+          "name": "Firefin Snapper",
+          "quantity": 2,
+          "name_zh": "火鰭鯛"
+        },
+        {
+          "item_id": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "name_zh": "空瓶"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9943,
+      "recipe_name": "Transmute: Air to Fire",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 7078,
+        "name": "Essence of Fire",
+        "sell_price": 400,
+        "name_zh": "火焰精華"
+      },
+      "reagents": [
+        {
+          "item_id": 7082,
+          "name": "Essence of Air",
+          "quantity": 1,
+          "name_zh": "空氣精華"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9949,
+      "recipe_name": "Transmute: Water to Undeath",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 12808,
+        "name": "Essence of Undeath",
+        "sell_price": 1000,
+        "name_zh": "死靈精華"
+      },
+      "reagents": [
+        {
+          "item_id": 7080,
+          "name": "Essence of Water",
+          "quantity": 1,
+          "name_zh": "水之精華"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9948,
+      "recipe_name": "Transmute: Water to Air",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 7082,
+        "name": "Essence of Air",
+        "sell_price": 400,
+        "name_zh": "空氣精華"
+      },
+      "reagents": [
+        {
+          "item_id": 7080,
+          "name": "Essence of Water",
+          "quantity": 1,
+          "name_zh": "水之精華"
+        }
+      ]
+    },
+    {
+      "recipe_id": 9950,
+      "recipe_name": "Transmute: Life to Earth",
+      "crafted_quantity": 1,
+      "item": {
+        "item_id": 7076,
+        "name": "Essence of Earth",
+        "sell_price": 400,
+        "name_zh": "大地精華"
+      },
+      "reagents": [
+        {
+          "item_id": 12803,
+          "name": "Living Essence",
+          "quantity": 1,
+          "name_zh": "生命精華"
+        }
+      ]
     }
-  ]
+  ],
+  "restored_source_as_of": "2026-12-18T15:32:20Z"
 }

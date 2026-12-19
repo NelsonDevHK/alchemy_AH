@@ -1,7 +1,9 @@
 import os
 import json
+import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -14,7 +16,7 @@ TEMP = tempfile.TemporaryDirectory()
 os.environ["DATABASE_URL"] = "sqlite:///" + str(Path(TEMP.name) / "test.db").replace("\\", "/")
 
 from app import app  # noqa: E402
-from catalog import category  # noqa: E402
+from catalog import category, tracked_recipe_outputs  # noqa: E402
 from collector import fetch_market, save_market  # noqa: E402
 from db import connection, execute, init_db  # noqa: E402
 from icon_cache import preload, recipe_item_ids  # noqa: E402
@@ -55,6 +57,37 @@ class MarketTests(unittest.TestCase):
         row["current"]["ts"] = original.astimezone(timezone(timedelta(hours=8))).isoformat()
         self.assertEqual(save_market(self.house, [row]), 0)
 
+    def test_existing_database_gains_mean_column_without_losing_observations(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "old.db"
+            with closing(sqlite3.connect(path)) as old, old:
+                old.execute("""CREATE TABLE observations (id INTEGER PRIMARY KEY, house_key INTEGER,
+                    item_id INTEGER, observed_at VARCHAR(40), min_unit BIGINT, median_unit BIGINT,
+                    quantity INTEGER, listings INTEGER, sold_per_day FLOAT, change_pct FLOAT)""")
+                old.execute("INSERT INTO observations (house_key, item_id, observed_at, min_unit) VALUES (2, 1, '2026-01-01', 123)")
+            with patch("db.DATABASE_URL", "sqlite:///" + str(path).replace("\\", "/")):
+                init_db()
+                init_db()
+                with connection() as db:
+                    row = execute(db, "SELECT min_unit, mean_unit FROM observations").fetchone()
+                    self.assertEqual((row["min_unit"], row["mean_unit"]), (123, None))
+
+    def test_history_preserves_provider_mean_and_fills_missing_duplicate(self):
+        start = datetime.now(timezone.utc) - timedelta(hours=2)
+        house = {"house_key": 88, "house_id": 110, "name": "Test House", "_snapshot": start.isoformat()}
+        row = dict(self.row, current=dict(self.row["current"], ts=start.isoformat(), min_unit=100))
+        self.assertEqual(save_market(house, [row]), 1)
+        with TestClient(app) as client:
+            self.assertIsNone(client.get("/api/history/88/13468").json()["points"][0]["mean"])
+            enriched = dict(row, current=dict(row["current"], mean_unit=250, median_unit=175))
+            self.assertEqual(save_market(house, [enriched]), 0)
+            self.assertEqual(save_market(house, [dict(enriched, current=dict(enriched["current"], mean_unit=300))]), 0)
+            mean_only = dict(row, current=dict(row["current"], ts=(start + timedelta(hours=1)).isoformat(),
+                                               min_unit=None, mean_unit=400))
+            self.assertEqual(save_market(house, [mean_only]), 1)
+            points = client.get("/api/history/88/13468").json()["points"]
+            self.assertEqual([(point["price"], point["mean"]) for point in points], [(100, 250), (None, 400)])
+
     def test_incomplete_save_rolls_back(self):
         house = dict(self.house, house_key=55)
         invalid = dict(self.row, current=dict(self.row["current"], ts="invalid"))
@@ -75,6 +108,23 @@ class MarketTests(unittest.TestCase):
             self.assertEqual((candle["open"], candle["high"], candle["low"], candle["close"]),
                              (10000, 10000, 10000, 10000))
             self.assertEqual(candle["samples"], 1)
+
+    def test_hourly_candles_group_observations_and_leave_gaps(self):
+        first_hour = (datetime.now(timezone.utc) - timedelta(hours=4)).replace(minute=0, second=0, microsecond=0)
+        house = {"house_key": 77, "house_id": 110, "name": "Test House", "_snapshot": first_hour.isoformat()}
+        samples = [(5, 120), (20, 90), (50, 110), (125, 150)]
+        for minute, price in samples:
+            row = dict(self.row, current=dict(self.row["current"],
+                       ts=(first_hour + timedelta(minutes=minute)).isoformat(), min_unit=price))
+            save_market(house, [row])
+        with TestClient(app) as client:
+            result = client.get("/api/history/77/13468").json()
+        self.assertEqual(result["hourly_candles"], [
+            {"time": first_hour.isoformat(), "open": 120, "high": 120, "low": 90, "close": 110, "samples": 3},
+            {"time": (first_hour + timedelta(hours=2)).isoformat(), "open": 150, "high": 150,
+             "low": 150, "close": 150, "samples": 1},
+        ])
+        self.assertEqual(sum(candle["samples"] for candle in result["candles"]), 4)
 
     def test_removed_item_does_not_show_as_current_but_keeps_history(self):
         first = datetime.now(timezone.utc)
@@ -114,11 +164,14 @@ class MarketTests(unittest.TestCase):
             self.assertEqual(icon.headers["content-type"], "image/x-icon")
             self.assertTrue(icon.content.startswith(b"\x00\x00\x01\x00"))
             for page in ("/", "/history"):
-                self.assertIn('href="/favicon.ico?v=1"', client.get(page).text)
+                html = client.get(page).text
+                self.assertIn('href="/favicon.ico?v=1"', html)
+                self.assertNotIn('class="topbar"', html)
+                self.assertNotIn('id="language"', html)
             index = client.get("/")
             self.assertEqual(index.headers["cache-control"], "no-cache")
-            self.assertIn('src="/assets/app.js?v=5"', index.text)
-            self.assertEqual(client.get("/assets/app.js?v=5").headers["cache-control"], "no-cache")
+            self.assertIn('src="/assets/app.js?v=11"', index.text)
+            self.assertEqual(client.get("/assets/app.js?v=11").headers["cache-control"], "no-cache")
             for asset in ("history.js", "common.js", "favicon.svg", "Cinzel.ttf", "Cinzel-OFL.txt"):
                 self.assertEqual(client.get(f"/assets/{asset}").status_code, 200)
             self.assertEqual(client.get("/assets/not-allowed.txt").status_code, 404)
@@ -205,20 +258,25 @@ class MarketTests(unittest.TestCase):
         for row in data["rows"]:
             for item in [row["item"], *row["reagents"]]:
                 self.assertTrue(item.get("name_zh"), f"Missing translation for {item['name']}")
-        self.assertTrue({"Fire Oil", "Sulfuric Acid", "Transmute: Arcanite"}.isdisjoint(names))
+        restored = {"Fire Oil", "Sulfuric Acid", "Transmute: Legionite", "Transmute: Arcanite",
+                    "Transmute: Earth to Life", "Transmute: Undeath to Water", "Transmute: Earth to Water",
+                    "Transmute: Fire to Earth", "Transmute: Iron to Gold", "Transmute: Mithril to Truesilver",
+                    "Transmute: Air to Fire", "Transmute: Water to Undeath", "Transmute: Water to Air",
+                    "Transmute: Life to Earth"}
+        self.assertTrue(restored <= names)
 
-    def test_recipe_output_filter_and_ingredient_translations(self):
+    def test_recipe_outputs_and_ingredient_translations(self):
         def recipe(output):
             return {"item": {"item_id": 13462, "name": output},
                     "reagents": [{"item_id": 3371, "name": "Empty Vial", "quantity": 1},
                                  {"item_id": 6371, "name": "Fire Oil", "quantity": 1}]}
         rows = [recipe(name) for name in ("Gold Bar", "Living Essence", "Sulfuric Acid",
                                           "Fire Oil", "Stonescale Oil", "Barley Potion")]
-        filtered = prepare_recipes(rows)
-        self.assertEqual([row["item"]["name"] for row in filtered], ["Stonescale Oil", "Barley Potion"])
-        self.assertEqual(filtered[0]["item"]["name_zh"], "淨化藥水")
-        self.assertEqual(filtered[0]["reagents"][0]["name_zh"], "空瓶")
-        self.assertEqual(filtered[0]["reagents"][1]["name"], "Fire Oil")
+        prepared = prepare_recipes(rows)
+        self.assertEqual([row["item"]["name"] for row in prepared], [row["item"]["name"] for row in rows])
+        self.assertEqual(prepared[0]["item"]["name_zh"], "淨化藥水")
+        self.assertEqual(prepared[0]["reagents"][0]["name_zh"], "空瓶")
+        self.assertEqual(prepared[0]["reagents"][1]["name"], "Fire Oil")
         self.assertNotIn("name_zh", rows[0]["item"])
 
     def test_catalog_merge_and_incomplete_provider_page(self):
@@ -234,8 +292,8 @@ class MarketTests(unittest.TestCase):
         self.assertEqual([r["recipe_id"] for r in result["rows"]], [1, 4])
         merged = build_catalog(provider, 2, [dict(row, recipe_id=9)])
         self.assertEqual([r["recipe_id"] for r in merged["rows"]], [9])
-        excluded = dict(row, recipe_id=5, recipe_name="Fire Oil", item=dict(row["item"], name="Fire Oil"))
-        self.assertEqual([r["recipe_id"] for r in build_catalog(provider, 2, [excluded])["rows"]], [1])
+        restored = dict(row, recipe_id=5, recipe_name="Fire Oil", item=dict(row["item"], name="Fire Oil"))
+        self.assertEqual([r["recipe_id"] for r in build_catalog(provider, 2, [restored])["rows"]], [1, 5])
         provider.get.return_value = dict(page, rows=[], total=2)
         with self.assertRaises(ValueError):
             build_catalog(provider, 2, [])
@@ -245,6 +303,9 @@ class MarketTests(unittest.TestCase):
         house = {"house_key": 66, "house_id": 110, "name": "Alliance",
                  "region": "us", "house_type": "real"}
         herb = dict(self.row, current=dict(self.row["current"], ts=snapshot))
+        ghost = {"item": {"item_id": 8845, "name": "Ghost Mushroom", "item_class": "Trade Goods",
+                          "item_subclass": "Herb", "sell_price": 375},
+                 "current": {"ts": snapshot, "min_unit": 2647}, "stats": {}}
         fire_oil = {"item": {"item_id": 6371, "name": "Fire Oil", "item_class": "Trade Goods",
                              "item_subclass": "Other", "sell_price": 50},
                     "current": {"ts": snapshot, "min_unit": 400}, "stats": {}}
@@ -255,12 +316,12 @@ class MarketTests(unittest.TestCase):
         page = {"house": house, "as_of": snapshot}
         provider = Mock()
         provider.get.side_effect = [
-            dict(page, rows=[], total=0), dict(page, rows=[herb], total=1),
+            dict(page, rows=[], total=0), dict(page, rows=[herb, ghost], total=2),
             dict(page, rows=[fire_oil], total=2), dict(page, rows=[stale], total=2),
         ]
-        ingredient_ids = {13468, 6371, 730, 12938}
+        ingredient_ids = {13468, 6371, 730, 12938, 8845}
         fetched_house, rows = fetch_market(provider, 66, ingredient_ids)
-        self.assertEqual({row["item"]["item_id"] for row in rows}, {13468, 6371})
+        self.assertEqual({row["item"]["item_id"] for row in rows}, {13468, 6371, 8845})
         self.assertEqual(provider.get.call_args_list[-1].args[1]["offset"], 1)
         save_market(fetched_house, rows, ingredient_ids)
         with TestClient(app) as client:
@@ -270,9 +331,16 @@ class MarketTests(unittest.TestCase):
             all_ingredients = {item["item_id"] for row in catalog["rows"] for item in row["reagents"]}
             self.assertTrue(all_ingredients <= by_id.keys())
             self.assertTrue(all(by_id[item_id]["name_zh"] for item_id in all_ingredients))
+            output_ids = set(tracked_recipe_outputs())
+            self.assertTrue({3577, 6037, 12360, 251290, 249410, 6371} <= output_ids)
+            self.assertTrue(output_ids <= by_id.keys())
+            self.assertTrue(all(by_id[item_id]["name_zh"] for item_id in output_ids))
             self.assertEqual((by_id[6371]["name_zh"], by_id[6371]["min_unit"]), ("火焰之油", 400))
             self.assertEqual(by_id[13468]["category"], "herb")
             self.assertTrue(by_id[13468]["is_ingredient"])
+            self.assertEqual((by_id[8845]["name_zh"], by_id[8845]["category"], by_id[8845]["min_unit"]),
+                             ("幽靈菇", "herb", 2647))
+            self.assertTrue(by_id[8845]["is_ingredient"])
             self.assertTrue(by_id[730]["unavailable"])
             self.assertIsNone(by_id[730]["min_unit"])
             self.assertIsNone(by_id[12938]["min_unit"])
@@ -291,11 +359,36 @@ class MarketTests(unittest.TestCase):
         page = {"house": house, "as_of": "2026-12-18T14:00:00Z", "rows": [], "total": 0}
         provider = Mock()
         provider.get.side_effect = [page, page, dict(page, as_of="2026-12-18T15:00:00Z")]
-        with self.assertRaisesRegex(ValueError, "inconsistent ingredient snapshot"):
+        with self.assertRaisesRegex(ValueError, "inconsistent tracked-item snapshot"):
             fetch_market(provider, 2, {6371})
         with tempfile.TemporaryDirectory() as directory:
             with patch("catalog.RECIPE_CATALOG_PATH", Path(directory) / "missing.json"), TestClient(app) as client:
                 self.assertEqual(client.get("/api/market", params={"house": 3}).status_code, 503)
+
+    def test_restored_output_is_collected_and_available_in_heatmap(self):
+        snapshot = datetime.now(timezone.utc).isoformat()
+        house = {"house_key": 92, "house_id": 110, "name": "Alliance",
+                 "region": "us", "house_type": "real"}
+        gold = {"item": {"item_id": 3577, "name": "Gold Bar", "item_class": "Trade Goods",
+                         "item_subclass": "Metal & Stone", "sell_price": 600},
+                "current": {"ts": snapshot, "min_unit": 400}, "stats": {}}
+        page = {"house": house, "as_of": snapshot}
+        provider = Mock()
+        provider.get.side_effect = [dict(page, rows=[], total=0), dict(page, rows=[], total=0),
+                                    dict(page, rows=[gold], total=1)]
+        output = {3577: {"id": 3577, "name": "Gold Bar", "name_zh": "金錠"}}
+        fetched_house, rows = fetch_market(provider, 92, {3577})
+        self.assertEqual(save_market(fetched_house, rows, set(), {3577}), 1)
+        with patch("app.tracked_recipe_outputs", return_value=output), TestClient(app) as client:
+            item = client.get("/api/market", params={"house": 92, "q": "金錠"}).json()["items"][0]
+            self.assertEqual((item["id"], item["category"], item["min_unit"]), (3577, "product", 400))
+            self.assertFalse(item["is_ingredient"])
+            self.assertFalse(item["unavailable"])
+            fetched_house["_snapshot"] = (datetime.fromisoformat(snapshot) + timedelta(hours=1)).isoformat()
+            save_market(fetched_house, [], set(), {3577})
+            item = client.get("/api/market", params={"house": 92, "q": "金錠"}).json()["items"][0]
+            self.assertTrue(item["unavailable"])
+            self.assertIsNone(item["min_unit"])
 
     def test_stale_ingredient_is_not_treated_as_current_from_class_pages(self):
         snapshot = "2026-12-18T15:00:00Z"

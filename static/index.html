@@ -5,20 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Forever Market</title>
   <link rel="icon" href="/favicon.ico?v=1" type="image/x-icon">
-  <link rel="stylesheet" href="/assets/style.css?v=4">
+  <link rel="stylesheet" href="/assets/style.css?v=9">
   <script src="/assets/common.js" defer></script>
-  <script src="/assets/app.js?v=5" defer></script>
+  <script src="/assets/app.js?v=11" defer></script>
 </head>
 <body>
   <main class="shell market-shell">
-    <header class="topbar">
-      <a class="brand" href="/">◆ <span>FOREVER <strong>MARKET</strong></span></a>
-      <div class="top-actions">
-        <button id="recipe-toggle" class="recipe-toggle" type="button" aria-controls="recipe-drawer" aria-expanded="false" data-i18n="openRecipes">Recipes</button>
-        <span class="region">● &nbsp; US</span>
-        <label><span class="sr-only" data-i18n="language">Language</span><select id="language"><option value="en">English</option><option value="zh-Hant">繁體中文</option></select></label>
-      </div>
-    </header>
     <div class="page-heading"><div><p class="eyebrow" data-i18n="eyebrow">AUCTION INTELLIGENCE / US</p><h1 data-i18n="title">The alchemy market</h1></div><div class="market-control"><label for="house" data-i18n="market">Market</label><select id="house"></select></div></div>
     <p id="status" role="status" class="notice"></p>
     <p id="icon-cache-status" role="status" class="notice" hidden></p>
@@ -27,7 +19,7 @@
         <div class="panel-head"><div><p class="eyebrow" data-i18n="overview">MARKET OVERVIEW</p><h2 data-i18n="heatmap">Market heatmap</h2></div><input id="search" type="search" placeholder="Search items or ID" aria-label="Search items or ID"></div>
         <div class="heatmap-controls">
           <div id="filters" class="filters"></div>
-          <label class="size-control"><span data-i18n="sizeBy">Size by</span><select id="size-by"><option value="price" data-i18n="sizePrice">Price</option><option value="gainers" data-i18n="sizeGainers">Increase %</option><option value="losers" data-i18n="sizeLosers">Decrease %</option><option value="equal" data-i18n="sizeEqual">Equal</option></select></label>
+          <label class="size-control"><span data-i18n="sizeBy">Size by</span><select id="size-by"><option value="price" data-i18n="sizePrice">Price</option><option value="activity" data-i18n="sizeActivity">Estimated activity</option><option value="gainers" data-i18n="sizeGainers">Increase %</option><option value="losers" data-i18n="sizeLosers">Decrease %</option><option value="equal" data-i18n="sizeEqual">Equal</option></select></label>
         </div>
         <div id="tiles" class="tiles" role="region" aria-label="Market heatmap items" tabindex="0"></div>
         <p id="market-empty" class="muted"></p>
@@ -41,6 +33,7 @@
         <div id="recipes" class="recipe-list" role="region" aria-label="Alchemy recipes" tabindex="0"></div>
       </section>
     </div>
+    <button id="recipe-toggle" class="recipe-toggle" type="button" aria-controls="recipe-drawer" aria-expanded="false" aria-label="Open recipes" title="Open recipes">‹</button>
     <footer><span data-i18n="credit">Data by</span> <a href="https://forever-ah.com/" target="_blank" rel="noopener noreferrer">Forever AH</a> &amp; Blizzard Battle.net API. <span data-i18n="disclaimer">Not affiliated with Blizzard.</span> · <a href="/assets/Cinzel-OFL.txt" data-i18n="fontLicense">Font license</a></footer>
   </main>
 </body>

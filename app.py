@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
-from catalog import HOUSE_NAMES, TRANSLATIONS, recipe_ingredients
+from catalog import HOUSE_NAMES, TRANSLATIONS, recipe_ingredients, tracked_recipe_outputs
 from db import connection, execute, init_db
 from icon_cache import ICON_DIR
 from recipe_catalog import CATALOG_PATH
@@ -21,8 +21,6 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Forever Market", lifespan=lifespan)
-
-
 def iso(value: datetime | str | None) -> str | None:
     if value is None:
         return None
@@ -54,6 +52,7 @@ def houses() -> list[dict]:
 def market(house: int, q: str = Query(default="", max_length=100), category: str = "") -> dict:
     try:
         ingredients = recipe_ingredients()
+        outputs = tracked_recipe_outputs()
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise HTTPException(503, f"Recipe ingredients unavailable: {exc}") from exc
     with connection() as db:
@@ -87,6 +86,12 @@ def market(house: int, q: str = Query(default="", max_length=100), category: str
                              "observed_at": None, "min_unit": None, "median_unit": None,
                              "quantity": None, "listings": None, "sold_per_day": None, "change_pct": None,
                              "is_ingredient": True, "unavailable": True})
+        for item_id, product in outputs.items():
+            if item_id not in present and item_id not in ingredients:
+                rows.append({**product, "category": "product", "vendor_sell": None,
+                             "observed_at": None, "min_unit": None, "median_unit": None,
+                             "quantity": None, "listings": None, "sold_per_day": None, "change_pct": None,
+                             "is_ingredient": False, "unavailable": True})
         term = q.strip().casefold()
         rows = [item for item in rows
                 if (not category or (item["is_ingredient"] if category == "ingredients" else item["category"] == category))
@@ -95,7 +100,7 @@ def market(house: int, q: str = Query(default="", max_length=100), category: str
         rows.sort(key=lambda item: item["name"].casefold())
         run = execute(db, """SELECT * FROM collection_runs WHERE house_key=?
                       ORDER BY finished_at DESC, id DESC LIMIT 1""", (house,)).fetchone()
-        return {"items": rows, "last_run": None if run is None else {
+        return {"items": rows, "snapshot_at": iso(selected_house["snapshot_at"]), "last_run": None if run is None else {
             "at": iso(run["finished_at"]), "status": run["status"], "message": run["message"]}}
 
 
@@ -103,20 +108,26 @@ def market(house: int, q: str = Query(default="", max_length=100), category: str
 def history(house: int, item_id: int, days: int = Query(default=30, ge=1, le=365)) -> dict:
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     with connection() as db:
-        observations = execute(db, """SELECT observed_at, min_unit FROM observations
-            WHERE house_key=? AND item_id=? AND observed_at>=? AND min_unit IS NOT NULL
+        observations = execute(db, """SELECT observed_at, min_unit, mean_unit FROM observations
+            WHERE house_key=? AND item_id=? AND observed_at>=?
+            AND (min_unit IS NOT NULL OR mean_unit IS NOT NULL)
             ORDER BY observed_at""", (house, item_id, cutoff.isoformat())).fetchall()
     daily: dict[str, list[int]] = defaultdict(list)
+    hourly: dict[str, list[int]] = defaultdict(list)
     points = []
     for obs in observations:
         timestamp = iso(obs["observed_at"])
-        if timestamp is None or obs["min_unit"] is None:
+        if timestamp is None:
             continue
-        daily[timestamp[:10]].append(obs["min_unit"])
-        points.append({"time": timestamp, "price": obs["min_unit"]})
+        if obs["min_unit"] is not None:
+            daily[timestamp[:10]].append(obs["min_unit"])
+            hourly[timestamp[:13] + ":00:00+00:00"].append(obs["min_unit"])
+        points.append({"time": timestamp, "price": obs["min_unit"], "mean": obs["mean_unit"]})
     candles = [{"date": date, "open": values[0], "high": max(values), "low": min(values),
                 "close": values[-1], "samples": len(values)} for date, values in daily.items()]
-    return {"points": points, "candles": candles}
+    hourly_candles = [{"time": hour, "open": values[0], "high": max(values), "low": min(values),
+                       "close": values[-1], "samples": len(values)} for hour, values in hourly.items()]
+    return {"points": points, "candles": candles, "hourly_candles": hourly_candles}
 
 
 @app.get("/api/items/{item_id}")

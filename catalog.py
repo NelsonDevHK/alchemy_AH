@@ -1,8 +1,10 @@
 import json
+import re
 from pathlib import Path
 
 
 RECIPE_CATALOG_PATH = Path(__file__).resolve().parent / "data" / "recipes.json"
+TRACKED_RECIPE_OUTPUTS = re.compile(r"\b(?:bar|essence|acid)\b|\bfire oil\b", re.IGNORECASE)
 
 # Market and recipe item names checked against Wowhead's Forever Traditional Chinese tooltips on 2026-12-18.
 TRANSLATIONS = {
@@ -46,6 +48,7 @@ TRANSLATIONS = {
     3390: "次級敏捷藥劑",
     3391: "巨魔之力藥劑",
     3575: "鐵錠",
+    3577: "金錠",
     3818: "枯葉草",
     3819: "冬刺草",
     3820: "荊棘藻",
@@ -58,6 +61,7 @@ TRANSLATIONS = {
     3828: "偵測次級隱形藥水",
     3829: "冰霜之油",
     3858: "秘銀礦石",
+    3860: "秘銀錠",
     3928: "超強治療藥水",
     4342: "紫色染料",
     4402: "火囊",
@@ -71,6 +75,7 @@ TRANSLATIONS = {
     5637: "大牙齒",
     5996: "水下呼吸藥水",
     5997: "初級防禦藥劑",
+    6037: "真銀錠",
     6048: "暗影防護藥水",
     6049: "火焰防護藥水",
     6050: "冰霜防護藥水",
@@ -78,6 +83,7 @@ TRANSLATIONS = {
     6052: "自然防護藥水",
     6149: "強效法力藥水",
     6358: "黑口魚",
+    6359: "火鰭鯛",
     6370: "黑口魚油",
     6371: "火焰之油",
     6372: "速遊藥水",
@@ -130,8 +136,12 @@ TRANSLATIONS = {
     10620: "瑟銀礦石",
     11176: "夢境之塵",
     12190: "昏睡藥水",
+    12359: "瑟銀錠",
+    12360: "奧金錠",
+    12363: "秘法水晶",
     12803: "生命精華",
     12804: "強力魔精油",
+    12808: "死靈精華",
     12820: "冬泉火水",
     12938: "英雄之血",
     13422: "石鱗鰻",
@@ -184,12 +194,15 @@ TRANSLATIONS = {
     247242: "超強透明治療藥水",
     247754: "初級秘法藥劑",
     247755: "初級原力藥劑",
+    248819: "惡魔水晶",
     248821: "魔鼠草",
     248822: "死亡蓮花",
     248823: "惡夢葉草",
     249274: "窒息藤蔓",
     249399: "褶邊地衣",
+    249391: "黃鐵",
     249409: "天藍染料",
+    249410: "硫酸",
     249424: "玫瑰冠草",
     249430: "洋紅染料",
     249431: "翠綠染料",
@@ -243,6 +256,8 @@ TRANSLATIONS = {
     250953: "龍火藥水",
     250954: "元素淨化藥水",
     250955: "野獸殺手藥水",
+    251290: "軍團鋼錠",
+    251291: "沉重瑟銀錠",
     264121: "工匠令狀：多重抗性精煉藥劑",
     268415: "普通草藥種子",
     268416: "優秀草藥種子",
@@ -268,12 +283,16 @@ HOUSE_NAMES = {
 }
 
 
-def recipe_ingredients() -> dict[int, dict]:
+def recipe_rows() -> list[dict]:
     catalog = json.loads(RECIPE_CATALOG_PATH.read_text(encoding="utf-8"))
     if not isinstance(catalog, dict) or not isinstance(catalog.get("rows"), list):
         raise ValueError("Invalid recipe catalog")
+    return catalog["rows"]
+
+
+def recipe_ingredients() -> dict[int, dict]:
     ingredients = {}
-    for row in catalog["rows"]:
+    for row in recipe_rows():
         if not isinstance(row, dict) or not isinstance(row.get("reagents"), list):
             raise ValueError("Invalid recipe reagents")
         for reagent in row["reagents"]:
@@ -285,6 +304,22 @@ def recipe_ingredients() -> dict[int, dict]:
             ingredients[item_id] = {"id": item_id, "name": reagent["name"],
                                     "name_zh": TRANSLATIONS.get(item_id) or reagent.get("name_zh")}
     return ingredients
+
+
+def tracked_recipe_outputs() -> dict[int, dict]:
+    outputs = {}
+    for row in recipe_rows():
+        item = row["item"]
+        if (not isinstance(item, dict) or not isinstance(item.get("item_id"), int) or
+                isinstance(item["item_id"], bool) or item["item_id"] <= 0 or
+                not isinstance(item.get("name"), str) or not item["name"].strip()):
+            raise ValueError("Invalid recipe output")
+        if item.get("auctionable") is False or not TRACKED_RECIPE_OUTPUTS.search(item["name"]):
+            continue
+        item_id = item["item_id"]
+        outputs[item_id] = {"id": item_id, "name": item["name"],
+                            "name_zh": TRANSLATIONS.get(item_id) or item.get("name_zh")}
+    return outputs
 
 
 def category(item: dict) -> str | None:

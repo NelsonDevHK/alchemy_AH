@@ -34,7 +34,7 @@ function dashboard(storage = new Map()) {
       setItem: (key, value) => storage.set(key, value),
     },
     location: {search: ""},
-    URLSearchParams, console, setInterval() {}, setTimeout: fn => fn(), fetch: () => new Promise(() => {}),
+    URLSearchParams, console, setInterval() {}, clearTimeout() {}, setTimeout: fn => fn(), fetch: () => new Promise(() => {}),
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "static", "app.js"), "utf8"), context);
   vm.runInContext('houses = [{key: 2, faction: "Alliance"}]', context);
@@ -107,6 +107,23 @@ test("failed recipe favorite writes are reported without changing the saved sele
   vm.runInContext("toggleRecipeFavorite({recipe_id: 45})", context);
   assert.equal(vm.runInContext("recipeStorageError", context), true);
   assert.equal(vm.runInContext("recipeFavorites.has(45)", context), false);
+});
+
+test("item favorites survive a new visit without an account", () => {
+  const storage = new Map();
+  const context = dashboard(storage);
+  vm.runInContext("toggleFavorite({id: 8845})", context);
+  assert.equal(storage.get("forever-market-favorites"), "[8845]");
+  const reloaded = dashboard(storage);
+  assert.equal(vm.runInContext("favorites.has(8845)", reloaded), true);
+});
+
+test("update time includes a DST-aware US Pacific time", () => {
+  const context = dashboard();
+  const winter = vm.runInContext('time("2026-01-15T20:00:00Z")', context);
+  const summer = vm.runInContext('time("2026-07-15T20:00:00Z")', context);
+  assert.match(winter, /12:00:00 PM PST.*US Pacific/);
+  assert.match(summer, /1:00:00 PM PDT.*US Pacific/);
 });
 
 test("loads batched lowest listing prices and ignores older item snapshots", async () => {
@@ -195,6 +212,15 @@ test("renders and searches cached Chinese names without market listings", () => 
   search.value = "大毒囊";
   vm.runInContext("renderRecipes()", context);
   assert.equal(cards.length, 1);
+  context.testRecipe.recipe_name = "Transmute: Iron to Gold";
+  context.testRecipe.item.name = "Gold Bar";
+  context.testRecipe.item.name_zh = "金錠";
+  context.testRecipe.reagents[0].name_zh = "鐵錠";
+  search.value = "轉化";
+  vm.runInContext("renderRecipes()", context);
+  assert.equal(cards.length, 1);
+  assert.equal(cards[0].children[0].children[1].children[0].textContent, "轉化：鐵錠 → 金錠");
+  assert.equal(cards[0].children[0].children[1].children[1].textContent, "Transmute: Iron to Gold");
 });
 
 test("ingredient heatmap filter includes herbs and shows unavailable prices", () => {
@@ -224,6 +250,42 @@ test("ingredient heatmap filter includes herbs and shows unavailable prices", ()
   assert.equal(oil.children[0].children[1].textContent, "No collected price");
 });
 
+test("activity ranks current items globally without promoting favorites", () => {
+  const context = dashboard();
+  const cards = [];
+  function node() {
+    return {children: [], dataset: {}, classList: {add() {}},
+      append(...children) { this.children.push(...children); },
+      appendChild(child) { this.children.push(child); },
+      setAttribute() {}, addEventListener() {}};
+  }
+  context.document.createElement = node;
+  const container = context.document.querySelector("#tiles");
+  container.replaceChildren = () => { cards.length = 0; };
+  container.appendChild = card => cards.push(card);
+  context.marketCommon = {icon: () => node(), renderMoney(element, value) { element.textContent = String(value); }};
+  context.testItems = Array.from({length: 12}, (_, i) =>
+    ({id: i + 1, name: `Item ${i + 1}`, category: "herb", min_unit: i + 1, sold_per_day: 12 - i}));
+  context.testItems.push({id: 13, name: "Unavailable", category: "herb", unavailable: true, sold_per_day: 100});
+  context.testItems.push({id: 14, name: "No activity", category: "herb", sold_per_day: 0});
+  context.document.querySelector("#size-by").value = "activity";
+  vm.runInContext("items = testItems; favorites = new Set([12]); renderTiles()", context);
+  assert.deepEqual(cards.map(card => card.dataset.itemId), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  const badge = card => card.children[0].children.find(child => child.className === "hot-tag");
+  assert.equal(badge(cards[0]).textContent, "HOT #1");
+  assert.equal(badge(cards[9]).textContent, "HOT #10");
+  assert.equal(badge(cards[11]), undefined);
+  assert.equal(badge(cards[12]), undefined);
+  context.document.querySelector("#search").value = "Item 12";
+  vm.runInContext("renderTiles()", context);
+  assert.equal(cards.length, 1);
+  assert.equal(badge(cards[0]), undefined);
+  context.document.querySelector("#search").value = "";
+  context.document.querySelector("#size-by").value = "equal";
+  vm.runInContext("renderTiles()", context);
+  assert.equal(cards[0].dataset.itemId, 1);
+});
+
 test("recipe drawer toggles, restores focus, and closes on Escape", () => {
   const context = dashboard();
   const toggle = context.document.querySelector("#recipe-toggle");
@@ -233,12 +295,16 @@ test("recipe drawer toggles, restores focus, and closes on Escape", () => {
   assert.equal(drawer.inert, false);
   assert.equal(drawer.classList.contains("open"), true);
   assert.equal(toggle.attributes["aria-expanded"], "true");
+  assert.equal(toggle.attributes["aria-label"], "Close recipes");
+  assert.equal(toggle.textContent, "›");
   assert.equal(drawer.attributes["aria-hidden"], "false");
   assert.equal(search.focused, true);
   context.document.dispatch("keydown", {key: "Escape"});
   assert.equal(drawer.inert, true);
   assert.equal(drawer.classList.contains("open"), false);
   assert.equal(toggle.attributes["aria-expanded"], "false");
+  assert.equal(toggle.attributes["aria-label"], "Open recipes");
+  assert.equal(toggle.textContent, "‹");
   assert.equal(drawer.attributes["aria-hidden"], "true");
   assert.equal(toggle.focused, true);
   toggle.dispatch("click");

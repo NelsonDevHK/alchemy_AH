@@ -39,6 +39,8 @@ def init_db():
         postgres = not isinstance(db, sqlite3.Connection)
         if postgres:
             execute(db, "SELECT pg_advisory_xact_lock(1987654321)")
+        else:
+            execute(db, "BEGIN IMMEDIATE")
         serial = "BIGSERIAL PRIMARY KEY" if postgres else "INTEGER PRIMARY KEY"
         statements = [
             """CREATE TABLE IF NOT EXISTS houses (
@@ -50,7 +52,7 @@ def init_db():
             f"""CREATE TABLE IF NOT EXISTS observations (
                 id {serial}, house_key INTEGER NOT NULL REFERENCES houses(key),
                 item_id INTEGER NOT NULL REFERENCES items(id), observed_at VARCHAR(40) NOT NULL,
-                min_unit BIGINT, median_unit BIGINT, quantity INTEGER, listings INTEGER,
+                min_unit BIGINT, median_unit BIGINT, mean_unit BIGINT, quantity INTEGER, listings INTEGER,
                 sold_per_day FLOAT, change_pct FLOAT,
                 UNIQUE(house_key, item_id, observed_at))""",
             """CREATE TABLE IF NOT EXISTS market_presence (
@@ -65,3 +67,9 @@ def init_db():
         ]
         for statement in statements:
             execute(db, statement)
+        if postgres:
+            execute(db, "ALTER TABLE observations ADD COLUMN IF NOT EXISTS mean_unit BIGINT")
+        else:
+            columns = {row["name"] for row in execute(db, "PRAGMA table_info(observations)").fetchall()}
+            if "mean_unit" not in columns:
+                execute(db, "ALTER TABLE observations ADD COLUMN mean_unit BIGINT")
