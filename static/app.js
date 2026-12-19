@@ -31,7 +31,7 @@ const strings = {
     snapshot: "Market snapshot", localTime: "local", pacificTime: "US Pacific",
     refresh: "Refresh market", refreshOffline: "Collector offline. Start the collector to refresh.",
     refreshRunning: "Refreshing market…", refreshQueued: "Refresh queued…", refreshWait: "Next refresh in",
-    refreshReady: "Automatic refresh every 5 minutes; manual refresh limited to once every 2 minutes.",
+    refreshReady: "Automatic checks follow the provider's hourly snapshot with a 3-minute buffer; late or failed checks retry every 5 minutes. Manual refresh: once every 2 minutes.",
     refreshError: "Refresh failed",
   },
   "zh-Hant": {
@@ -66,7 +66,7 @@ const strings = {
     snapshot: "市場快照", localTime: "本地時間", pacificTime: "美國太平洋時間",
     refresh: "更新市場", refreshOffline: "收集器離線，請啟動收集器以更新。",
     refreshRunning: "正在更新市場…", refreshQueued: "更新已排隊…", refreshWait: "下次可更新時間",
-    refreshReady: "每 5 分鐘自動更新；手動更新最少相隔 2 分鐘。",
+    refreshReady: "自動檢查會依供應商每小時快照延後 3 分鐘；延遲或失敗時每 5 分鐘重試。手動更新最少相隔 2 分鐘。",
     refreshError: "更新失敗",
   },
 };

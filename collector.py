@@ -183,7 +183,7 @@ def collect_once(keys: list[int], owner: str | None = None) -> bool:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Fetch Forever AH snapshots")
-    parser.add_argument("--loop", action="store_true", help="Collect every five minutes and process refresh requests")
+    parser.add_argument("--loop", action="store_true", help="Collect after expected provider updates and process refresh requests")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     keys = [int(value.strip()) for value in os.environ.get("HOUSE_KEYS", "2").split(",") if value.strip()]
@@ -220,7 +220,7 @@ def run_loop(keys: list[int]) -> None:
                 if begin_collection(key, owner):
                     success = False
                     started = time.monotonic()
-                    log.info("House %s: collection started (automatic interval: 5 minutes)", key)
+                    log.info("House %s: collection started (provider-synchronized schedule)", key)
                     try:
                         success = collect_once([key], owner)
                     finally:

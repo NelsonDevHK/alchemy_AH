@@ -36,8 +36,8 @@ class RefreshTests(unittest.TestCase):
         with connection() as db:
             execute(db, "DELETE FROM refresh_state WHERE house_key=?", (91234,))
             execute(db, """INSERT INTO houses (key, house_id, name, snapshot_at) VALUES (?, ?, ?, ?)
-                ON CONFLICT (key) DO UPDATE SET name=excluded.name""",
-                (91234, 110, "Test", datetime.now(timezone.utc).isoformat()))
+                ON CONFLICT (key) DO UPDATE SET name=excluded.name, snapshot_at=excluded.snapshot_at""",
+                (91234, 110, "Test", datetime.fromtimestamp(self.now / 1000, timezone.utc).isoformat()))
 
     def test_manual_refresh_is_shared_and_limited_to_two_minutes(self):
         with TestClient(app) as client:
@@ -68,10 +68,16 @@ class RefreshTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             heartbeat([91234], "other")
         finish_collection(91234, "owner", True)
-        self.now += 299_999
+        self.now += 300_000
+        heartbeat([91234], "owner")
+        self.assertFalse(begin_collection(91234, "owner"))
+        self.now += 3_299_999
         heartbeat([91234], "owner")
         self.assertFalse(begin_collection(91234, "owner"))
         self.now += 1
+        self.assertFalse(begin_collection(91234, "owner"))
+        self.now += 180_000
+        heartbeat([91234], "owner")
         self.assertTrue(begin_collection(91234, "owner"))
         self.now += 30_000
         heartbeat([91234], "other")
@@ -89,6 +95,81 @@ class RefreshTests(unittest.TestCase):
             heartbeat([91234], "owner")
         release([91234], "other")
         heartbeat([91234], "owner")
+
+    def test_retries_late_and_failed_snapshots_then_tracks_new_snapshot(self):
+        heartbeat([91234], "owner")
+        self.assertTrue(begin_collection(91234, "owner"))
+        finish_collection(91234, "owner", True)
+        self.now += 3_780_000
+        heartbeat([91234], "owner")
+        self.assertTrue(begin_collection(91234, "owner"))
+        finish_collection(91234, "owner", True)
+        self.now += 299_999
+        heartbeat([91234], "owner")
+        self.assertFalse(begin_collection(91234, "owner"))
+        self.now += 1
+        self.assertTrue(begin_collection(91234, "owner"))
+        finish_collection(91234, "owner", False)
+        self.now += 300_000
+        heartbeat([91234], "owner")
+        self.assertTrue(begin_collection(91234, "owner"))
+        latest = self.now - 180_000
+        with connection() as db:
+            execute(db, "UPDATE houses SET snapshot_at=? WHERE key=?",
+                    (datetime.fromtimestamp(latest / 1000, timezone.utc).isoformat(), 91234))
+        finish_collection(91234, "owner", True)
+        self.now = latest + 3_779_999
+        heartbeat([91234], "owner")
+        self.assertFalse(begin_collection(91234, "owner"))
+        self.now += 1
+        self.assertTrue(begin_collection(91234, "owner"))
+
+    def test_manual_refresh_does_not_shift_expected_snapshot_time(self):
+        heartbeat([91234], "owner")
+        self.assertTrue(begin_collection(91234, "owner"))
+        finish_collection(91234, "owner", True)
+        self.now += 1_200_000
+        heartbeat([91234], "owner")
+        with TestClient(app) as client:
+            self.assertEqual(client.post("/api/refresh/91234",
+                                         headers={"X-Requested-With": "XMLHttpRequest"}).status_code, 202)
+        self.assertTrue(begin_collection(91234, "owner"))
+        finish_collection(91234, "owner", True)
+        self.now += 2_580_000
+        heartbeat([91234], "owner")
+        self.assertTrue(begin_collection(91234, "owner"))
+
+    def test_manual_refresh_close_to_expected_time_limits_automatic_retry(self):
+        heartbeat([91234], "owner")
+        self.assertTrue(begin_collection(91234, "owner"))
+        finish_collection(91234, "owner", True)
+        self.now += 3_720_000
+        heartbeat([91234], "owner")
+        with TestClient(app) as client:
+            self.assertEqual(client.post("/api/refresh/91234",
+                                         headers={"X-Requested-With": "XMLHttpRequest"}).status_code, 202)
+        self.assertTrue(begin_collection(91234, "owner"))
+        finish_collection(91234, "owner", True)
+        self.now += 60_000
+        heartbeat([91234], "owner")
+        self.assertFalse(begin_collection(91234, "owner"))
+        self.now += 239_999
+        heartbeat([91234], "owner")
+        self.assertFalse(begin_collection(91234, "owner"))
+        self.now += 1
+        self.assertTrue(begin_collection(91234, "owner"))
+
+    def test_initial_failure_without_a_snapshot_retries_after_five_minutes(self):
+        with connection() as db:
+            execute(db, "DELETE FROM houses WHERE key=?", (91234,))
+        heartbeat([91234], "owner")
+        self.assertTrue(begin_collection(91234, "owner"))
+        finish_collection(91234, "owner", False)
+        self.now += 299_999
+        heartbeat([91234], "owner")
+        self.assertFalse(begin_collection(91234, "owner"))
+        self.now += 1
+        self.assertTrue(begin_collection(91234, "owner"))
 
     def test_unknown_house_and_stopped_collector(self):
         with TestClient(app) as client:
@@ -390,7 +471,7 @@ class MarketTests(unittest.TestCase):
                 self.assertNotIn('id="language"', html)
             index = client.get("/")
             self.assertEqual(index.headers["cache-control"], "no-cache")
-            self.assertIn('src="/assets/app.js?v=15"', index.text)
+            self.assertIn('src="/assets/app.js?v=17"', index.text)
             self.assertNotIn('id="house"', index.text)
             self.assertIn("US PvP Alliance", index.text)
             self.assertEqual(client.get("/assets/app.js?v=13").headers["cache-control"], "no-cache")

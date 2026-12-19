@@ -1,9 +1,12 @@
 import time
+from datetime import datetime
 
 from db import connection, execute
 
 
-AUTO_INTERVAL = 300
+AUTO_INTERVAL = 3600
+SNAPSHOT_BUFFER = 180
+RETRY_INTERVAL = 300
 MIN_INTERVAL = 120
 LEASE_SECONDS = 30
 
@@ -36,13 +39,20 @@ def release(keys: list[int], owner: str) -> None:
 def begin_collection(key: int, owner: str) -> bool:
     now = timestamp()
     with connection() as db:
+        house = execute(db, "SELECT snapshot_at FROM houses WHERE key=?", (key,)).fetchone()
+        due = 0
+        if house is not None:
+            snapshot = datetime.fromisoformat(house["snapshot_at"].replace("Z", "+00:00"))
+            if snapshot.tzinfo is None:
+                raise ValueError(f"House {key} snapshot timestamp has no timezone")
+            due = int(snapshot.timestamp() * 1000) + (AUTO_INTERVAL + SNAPSHOT_BUFFER) * 1000
         row = execute(db, """UPDATE refresh_state SET running=1, pending=0, started_at=?
             WHERE house_key=? AND owner=? AND heartbeat>? AND running=0
             AND (started_at IS NULL OR started_at<=?)
-            AND (pending=1 OR started_at IS NULL OR started_at<=?)
+            AND (pending=1 OR started_at IS NULL OR (started_at<=? AND ?<=?))
             RETURNING house_key""",
             (now, key, owner, now - LEASE_SECONDS * 1000, now - MIN_INTERVAL * 1000,
-             now - AUTO_INTERVAL * 1000)).fetchone()
+             now - RETRY_INTERVAL * 1000, due, now)).fetchone()
         return row is not None
 
 

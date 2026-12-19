@@ -157,6 +157,7 @@ test("manual refresh queues a collection and reloads the completed market", asyn
     return {ok:true, json:async () => ({status:"queued"})};
   };
   await vm.runInContext("pollRefresh()", context);
+  assert.match(vm.runInContext('$("#refresh-status").textContent', context), /hourly.*3-minute.*5 minutes.*2 minutes/i);
   await vm.runInContext("requestMarketRefresh()", context);
   assert.equal(vm.runInContext('$("#refresh-market").disabled', context), true);
   assert.match(vm.runInContext('$("#refresh-status").textContent', context), /queued/i);
