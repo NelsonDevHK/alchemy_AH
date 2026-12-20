@@ -16,7 +16,7 @@ const strings = {
     sizeBy: "Size by", sizePrice: "Price", sizeActivity: "Estimated activity", sizeGainers: "Increase %", sizeLosers: "Decrease %", sizeEqual: "Equal",
     activity: "Est. disappeared auctions / day", hot: "HOT",
     addFavorite: "Add to favorites", removeFavorite: "Remove from favorites",
-    storageError: "Favorites could not be saved in this browser", noFavorites: "No matching favorites. Right-click a tile or use its star to add one.",
+    storageError: "Favorites could not be saved in this browser", backupError: "Favorites backup unavailable in this browser", noFavorites: "No matching favorites. Right-click a tile or use its star to add one.",
     alchemy: "ALCHEMY", recipes: "Alchemy recipes", openRecipes: "Open recipes", closeRecipes: "Close recipes",
     recipeSearch: "Search recipes or ingredients", recipeLoading: "Loading recipes…", recipeEmpty: "No matching recipes.",
     recipeFavoritesOnly: "Favorite recipes only", noFavoriteRecipes: "No matching favorite recipes. Use a recipe's star to add one.",
@@ -51,7 +51,7 @@ const strings = {
     sizeBy: "大小依據", sizePrice: "價格", sizeActivity: "估計拍賣活躍度", sizeGainers: "上漲百分比", sizeLosers: "下跌百分比", sizeEqual: "相同大小",
     activity: "每日估計消失拍賣數", hot: "熱門",
     addFavorite: "加入最愛", removeFavorite: "移除最愛",
-    storageError: "無法在此瀏覽器儲存最愛", noFavorites: "沒有符合的最愛。右鍵點擊物品或使用星號加入。",
+    storageError: "無法在此瀏覽器儲存最愛", backupError: "此瀏覽器無法備份最愛", noFavorites: "沒有符合的最愛。右鍵點擊物品或使用星號加入。",
     alchemy: "鍊金術", recipes: "鍊金術配方", openRecipes: "開啟配方", closeRecipes: "關閉配方",
     recipeSearch: "搜尋配方或材料", recipeLoading: "正在載入配方…", recipeEmpty: "沒有符合的配方。",
     recipeFavoritesOnly: "只顯示最愛配方", noFavoriteRecipes: "沒有符合的最愛配方。使用配方的星號加入最愛。",
@@ -94,20 +94,66 @@ let recipeStorageError = false;
 let refreshRequesting = false;
 let refreshPollVersion = 0;
 const refreshFinished = new Map();
+const itemFavoritesKey = "forever-market-favorites";
+const recipeFavoritesKey = "forever-market-recipe-favorites";
+const favoriteBackupErrors = new Set();
+const validItemFavorite = Number.isSafeInteger;
+const validRecipeFavorite = id => Number.isSafeInteger(id) && id > 0;
+
+function parseFavorites(raw, valid) {
+  const saved = JSON.parse(raw);
+  if (!Array.isArray(saved) || !saved.every(valid)) throw new Error("Invalid favorites");
+  return new Set(saved);
+}
+
+function favoriteBackupName(key) {
+  return `${key}-backup-${location.protocol === "https:" ? "https" : "http"}-${location.port || "default"}`;
+}
+
+function favoriteBackup(key) {
+  const name = `${favoriteBackupName(key)}=`;
+  const entry = document.cookie.split(/;\s*/).find(part => part.startsWith(name));
+  return entry ? decodeURIComponent(entry.slice(name.length)) : null;
+}
+
+function saveFavoriteBackup(key, value) {
+  try {
+    const name = favoriteBackupName(key);
+    const encoded = encodeURIComponent(value);
+    const secure = location.protocol === "https:" ? "; Secure" : "";
+    if (`${name}=${encoded}`.length > 3800) {
+      document.cookie = `${name}=; Max-Age=0; Path=/; SameSite=Strict${secure}`;
+      throw new Error("Favorites backup exceeds cookie size limit");
+    }
+    document.cookie = `${name}=${encoded}; Max-Age=86400; Path=/; SameSite=Strict${secure}`;
+    if (favoriteBackup(key) !== value) throw new Error("Favorites backup cookie was not saved");
+    favoriteBackupErrors.delete(key);
+  } catch (error) {
+    console.error("Unable to save favorites backup", error);
+    favoriteBackupErrors.add(key);
+  }
+}
+
+function loadFavorites(key, valid) {
+  const stored = localStorage.getItem(key);
+  const backup = stored === null ? favoriteBackup(key) : null;
+  const value = stored ?? backup ?? "[]";
+  const result = parseFavorites(value, valid);
+  if (stored === null && backup !== null) localStorage.setItem(key, value);
+  if (stored !== null || backup !== null) saveFavoriteBackup(key, value);
+  return result;
+}
+
 let favorites = new Set();
 let recipeFavorites = new Set();
 try {
-  const saved = JSON.parse(localStorage.getItem("forever-market-favorites") || "[]");
-  if (!Array.isArray(saved) || !saved.every(Number.isSafeInteger)) throw new Error("Invalid favorites");
-  favorites = new Set(saved);
+  favorites = loadFavorites(itemFavoritesKey, validItemFavorite);
 } catch (error) {
   console.error("Unable to load favorites", error);
   storageError = true;
 }
 try {
-  const saved = JSON.parse(localStorage.getItem("forever-market-recipe-favorites") || "[]");
-  if (!Array.isArray(saved) || !saved.every(id => Number.isSafeInteger(id) && id > 0)) throw new Error("Invalid recipe favorites");
-  recipeFavorites = new Set(saved);
+  recipeFavorites = loadFavorites(recipeFavoritesKey, validRecipeFavorite);
 } catch (error) {
   console.error("Unable to load recipe favorites", error);
   recipeStorageError = true;
@@ -175,7 +221,7 @@ function message() {
   else if (!houses.length) status = t("noHouses");
   else if (lastRun) status = `${lastRun.status === "ok" ? t("runOk") : t("runError")}: ${time(lastRun.at)}${lastRun.message ? ` — ${lastRun.message}` : ""}`;
   $("#status").textContent = [snapshotAt ? `${t("snapshot")}: ${time(snapshotAt)}` : "", status, storageError ? t("storageError") : "",
-    recipeStorageError ? t("recipeStorageError") : ""].filter(Boolean).join(" · ");
+    recipeStorageError ? t("recipeStorageError") : "", favoriteBackupErrors.size ? t("backupError") : ""].filter(Boolean).join(" · ");
 }
 
 function renderFilters() {
@@ -192,13 +238,15 @@ function renderFilters() {
 }
 
 function toggleFavorite(item, restoreFocus = false) {
-  const next = new Set(favorites);
-  if (next.has(item.id)) next.delete(item.id);
-  else next.add(item.id);
   try {
-    localStorage.setItem("forever-market-favorites", JSON.stringify([...next]));
+    const next = parseFavorites(localStorage.getItem(itemFavoritesKey) ?? "[]", validItemFavorite);
+    if (next.has(item.id)) next.delete(item.id);
+    else next.add(item.id);
+    const value = JSON.stringify([...next]);
+    localStorage.setItem(itemFavoritesKey, value);
     favorites = next;
     storageError = false;
+    saveFavoriteBackup(itemFavoritesKey, value);
   } catch (error) {
     console.error("Unable to save favorites", error);
     storageError = true;
@@ -319,13 +367,15 @@ function recipePrices(recipe) {
 }
 
 function toggleRecipeFavorite(recipe, restoreFocus = false) {
-  const next = new Set(recipeFavorites);
-  if (next.has(recipe.recipe_id)) next.delete(recipe.recipe_id);
-  else next.add(recipe.recipe_id);
   try {
-    localStorage.setItem("forever-market-recipe-favorites", JSON.stringify([...next]));
+    const next = parseFavorites(localStorage.getItem(recipeFavoritesKey) ?? "[]", validRecipeFavorite);
+    if (next.has(recipe.recipe_id)) next.delete(recipe.recipe_id);
+    else next.add(recipe.recipe_id);
+    const value = JSON.stringify([...next]);
+    localStorage.setItem(recipeFavoritesKey, value);
     recipeFavorites = next;
     recipeStorageError = false;
+    saveFavoriteBackup(recipeFavoritesKey, value);
   } catch (error) {
     console.error("Unable to save recipe favorites", error);
     recipeStorageError = true;
@@ -338,6 +388,26 @@ function toggleRecipeFavorite(recipe, restoreFocus = false) {
     else $("#recipe-favorites-only").focus();
   }
 }
+
+window.addEventListener("storage", event => {
+  if (event.key !== itemFavoritesKey && event.key !== recipeFavoritesKey) return;
+  try {
+    if (event.key === itemFavoritesKey) {
+      favorites = parseFavorites(localStorage.getItem(itemFavoritesKey) ?? "[]", validItemFavorite);
+      storageError = false;
+      renderTiles();
+    } else {
+      recipeFavorites = parseFavorites(localStorage.getItem(recipeFavoritesKey) ?? "[]", validRecipeFavorite);
+      recipeStorageError = false;
+      renderRecipes();
+    }
+  } catch (error) {
+    console.error("Unable to sync favorites", error);
+    if (event.key === itemFavoritesKey) storageError = true;
+    else recipeStorageError = true;
+  }
+  message();
+});
 
 function recipeDisplayName(recipe, product) {
   const name = recipe.item.name_zh || product?.name_zh;

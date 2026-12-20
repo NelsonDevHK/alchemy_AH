@@ -471,7 +471,7 @@ class MarketTests(unittest.TestCase):
                 self.assertNotIn('id="language"', html)
             index = client.get("/")
             self.assertEqual(index.headers["cache-control"], "no-cache")
-            self.assertIn('src="/assets/app.js?v=17"', index.text)
+            self.assertIn('src="/assets/app.js?v=18"', index.text)
             self.assertNotIn('id="house"', index.text)
             self.assertIn("US PvP Alliance", index.text)
             self.assertEqual(client.get("/assets/app.js?v=13").headers["cache-control"], "no-cache")

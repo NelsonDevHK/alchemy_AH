@@ -4,9 +4,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-function dashboard(storage = new Map()) {
+function dashboard(storage = new Map(), cookies = new Map(), clock = {now: 0}) {
   const elements = new Map();
   const documentEvents = new Map();
+  const windowEvents = new Map();
   function element(selector) {
     if (!elements.has(selector)) {
       const classes = new Set();
@@ -28,12 +29,24 @@ function dashboard(storage = new Map()) {
       querySelector: element, querySelectorAll: () => [], createElement: () => element(Symbol()),
       documentElement: {}, addEventListener: (name, callback) => documentEvents.set(name, callback),
       dispatch: (name, event) => documentEvents.get(name)(event),
+      get cookie() {
+        return [...cookies].filter(([, cookie]) => cookie.expires > clock.now)
+          .map(([name, cookie]) => `${name}=${cookie.value}`).join("; ");
+      },
+      set cookie(value) {
+        const [pair, ...attributes] = value.split("; ");
+        const separator = pair.indexOf("=");
+        const maxAge = Number(attributes.find(attribute => attribute.startsWith("Max-Age=")).slice(8));
+        cookies.set(pair.slice(0, separator), {value: pair.slice(separator + 1), expires: clock.now + maxAge * 1000});
+      },
     },
+    window: {addEventListener: (name, callback) => windowEvents.set(name, callback),
+      dispatch: (name, event) => windowEvents.get(name)(event)},
     localStorage: {
       getItem: key => storage.has(key) ? storage.get(key) : null,
       setItem: (key, value) => storage.set(key, value),
     },
-    location: {search: ""},
+    location: {search: "", protocol: "http:", port: "8000"},
     URLSearchParams, console, setInterval() {}, clearTimeout() {}, setTimeout: fn => fn(), fetch: () => new Promise(() => {}),
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "static", "app.js"), "utf8"), context);
@@ -141,6 +154,84 @@ test("item favorites survive a new visit without an account", () => {
   assert.equal(storage.get("forever-market-favorites"), "[8845]");
   const reloaded = dashboard(storage);
   assert.equal(vm.runInContext("favorites.has(8845)", reloaded), true);
+});
+
+test("existing item and recipe favorites get a renewable one-day backup and can be restored", () => {
+  const storage = new Map([["forever-market-favorites", "[77]"], ["forever-market-recipe-favorites", "[45]"]]);
+  const cookies = new Map();
+  const clock = {now: 0};
+  dashboard(storage, cookies, clock);
+  assert.equal(cookies.get("forever-market-favorites-backup-http-8000").expires, 86400000);
+  assert.equal(cookies.get("forever-market-recipe-favorites-backup-http-8000").expires, 86400000);
+  clock.now = 23 * 3600000;
+  dashboard(storage, cookies, clock);
+  assert.equal(cookies.get("forever-market-favorites-backup-http-8000").expires, 47 * 3600000);
+  assert.equal(cookies.get("forever-market-recipe-favorites-backup-http-8000").expires, 47 * 3600000);
+  storage.clear();
+  clock.now = 46 * 3600000;
+  const restored = dashboard(storage, cookies, clock);
+  assert.equal(vm.runInContext("favorites.has(77) && recipeFavorites.has(45)", restored), true);
+  assert.equal(storage.get("forever-market-favorites"), "[77]");
+  assert.equal(storage.get("forever-market-recipe-favorites"), "[45]");
+  vm.runInContext("toggleFavorite({id: 77}); toggleRecipeFavorite({recipe_id: 45})", restored);
+  storage.clear();
+  const afterRemoval = dashboard(storage, cookies, clock);
+  assert.equal(vm.runInContext("favorites.size + recipeFavorites.size", afterRemoval), 0);
+});
+
+test("expired backups are not restored when local storage is missing", () => {
+  const storage = new Map([["forever-market-favorites", "[77]"]]);
+  const cookies = new Map();
+  const clock = {now: 0};
+  dashboard(storage, cookies, clock);
+  storage.clear();
+  clock.now = 86400000;
+  const reloaded = dashboard(storage, cookies, clock);
+  assert.equal(vm.runInContext("favorites.size", reloaded), 0);
+});
+
+test("tabs use current saved favorites and update their displayed selections", () => {
+  const storage = new Map();
+  const cookies = new Map();
+  const first = dashboard(storage, cookies);
+  const second = dashboard(storage, cookies);
+  vm.runInContext("toggleFavorite({id: 77}); toggleRecipeFavorite({recipe_id: 45})", first);
+  vm.runInContext("toggleFavorite({id: 78}); toggleRecipeFavorite({recipe_id: 46})", second);
+  assert.deepEqual(JSON.parse(storage.get("forever-market-favorites")), [77, 78]);
+  assert.deepEqual(JSON.parse(storage.get("forever-market-recipe-favorites")), [45, 46]);
+  first.window.dispatch("storage", {key: "forever-market-favorites", newValue: storage.get("forever-market-favorites")});
+  first.window.dispatch("storage", {key: "forever-market-recipe-favorites", newValue: storage.get("forever-market-recipe-favorites")});
+  assert.equal(vm.runInContext("favorites.has(78) && recipeFavorites.has(46)", first), true);
+});
+
+test("a blocked backup cookie is reported while local favorites remain saved", () => {
+  const storage = new Map();
+  const context = dashboard(storage);
+  Object.defineProperty(context.document, "cookie", {get: () => "", set: () => {}});
+  context.console = {error() {}};
+  vm.runInContext("toggleFavorite({id: 77})", context);
+  assert.equal(storage.get("forever-market-favorites"), "[77]");
+  assert.equal(vm.runInContext("favorites.has(77)", context), true);
+  assert.match(context.document.querySelector("#status").textContent, /backup unavailable/i);
+});
+
+test("an oversized backup is reported and the older backup is not restored", () => {
+  const storage = new Map();
+  const cookies = new Map();
+  const context = dashboard(storage, cookies);
+  vm.runInContext("toggleFavorite({id: 77})", context);
+  context.console = {error() {}};
+  storage.set("forever-market-favorites", JSON.stringify(Array.from({length: 1000}, (_, id) => id + 10000)));
+  vm.runInContext("toggleFavorite({id: 77})", context);
+  assert.match(context.document.querySelector("#status").textContent, /backup unavailable/i);
+  storage.clear();
+  assert.equal(vm.runInContext("favorites.size", dashboard(storage, cookies)), 0);
+});
+
+test("a backup from another port does not replace this origin's favorites", () => {
+  const cookies = new Map([["forever-market-favorites-backup-http-9999", {value: "%5B77%5D", expires: 86400000}]]);
+  const context = dashboard(new Map(), cookies);
+  assert.equal(vm.runInContext("favorites.size", context), 0);
 });
 
 test("manual refresh queues a collection and reloads the completed market", async () => {
