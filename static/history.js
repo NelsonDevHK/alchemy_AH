@@ -1,8 +1,9 @@
 const text = {
   en: {language:"Language", history:"PRICE HISTORY", priceHistory:"Price history", historyWindow:"HISTORY",
-    lowest:"Lowest / unit", listed:"Listed units", estimated:"Est. disappeared auctions / day",
+    lowest:"Lowest / unit", listed:"Listed units", marketValue:"14-day market value", estimated:"Est. disappeared auctions / day",
     lowestLine:"Lowest listing", meanLine:"Average listing", chartLabel:"Observed lowest and average listing prices over time",
-    chartNote:"Prices are listing snapshots, not trades. Average prices were not saved in older snapshots. Missing observations appear as gaps. Estimated disappeared auctions include cancellations.",
+    chartNote:"Prices are listing snapshots, not trades. Dashed lines connect observations across missing data; prices between them are unknown. Average prices were not saved in older snapshots. Forever AH's market value is a recency-weighted 14-day average of daily 10th-percentile prices. Estimated disappeared auctions include cancellations.",
+    gapLine:"Missing data between observations",
     sellTools:"SELLING TOOLS", deposit:"Deposit calculator", depositDesc:"Estimated listing deposit for the selected item.",
     quantity:"Quantity", duration:"Duration", estimatedDeposit:"Estimated deposit",
     depositNote:"Alliance/Horde only. Rounding is unverified. Returned on sale; lost on expiry or cancellation.",
@@ -10,9 +11,10 @@ const text = {
     error:"Unable to load data", noDeposit:"Deposit unavailable", lastUpdate:"Last item update", samples:"observations",
     stale:"STALE", localTime:"local", pacificTime:"US Pacific", unlisted:"No current collected price; this item may be unlisted or not yet collected. Showing stored history."},
   "zh-Hant": {language:"語言", history:"價格紀錄", priceHistory:"價格紀錄", historyWindow:"紀錄",
-    lowest:"最低單價", listed:"上架數量", estimated:"每日估計消失拍賣數",
+    lowest:"最低單價", listed:"上架數量", marketValue:"14 日市場價值", estimated:"每日估計消失拍賣數",
     lowestLine:"最低上架價", meanLine:"平均上架價", chartLabel:"最低及平均上架價格走勢",
-    chartNote:"價格為上架快照，並非成交價。較舊的快照沒有儲存平均價格；缺少的觀察資料會顯示為缺口。估計消失拍賣數包含取消的拍賣。",
+    chartNote:"價格為上架快照，並非成交價。虛線連接缺少資料前後的觀察點；期間價格不明。較舊的快照沒有儲存平均價格。Forever AH 的市場價值是每日第 10 百分位價格的 14 日近期加權平均。估計消失拍賣數包含取消的拍賣。",
+    gapLine:"觀察點之間缺少資料",
     sellTools:"出售工具", deposit:"押金計算機", depositDesc:"所選物品的預估上架押金。",
     quantity:"數量", duration:"上架時間", estimatedDeposit:"預估押金",
     depositNote:"僅適用聯盟／部落。捨入方式尚未驗證。售出退還；到期或取消則損失押金。",
@@ -61,19 +63,29 @@ function renderChart() {
   const y = value => min === max ? 135 : 235 - (value - min) / (max - min) * 200;
   for (const [field, color, label] of [["price", "#3af5e2", "lowestLine"], ["mean", "#ffba5c", "meanLine"]]) {
     let previous = null;
+    let missing = false;
     for (const point of points) {
-      if (!Number.isFinite(point[field])) { previous = null; continue; }
+      if (!Number.isFinite(point[field])) { missing = true; continue; }
       const timestamp = Date.parse(point.time);
       const current = {x:x(timestamp), y:y(point[field]), timestamp};
-      if (previous && timestamp - previous.timestamp <= 90 * 60 * 1000) {
-        svgElement("line", {x1:previous.x, y1:previous.y, x2:current.x, y2:current.y,
-          stroke:color, "stroke-width":2, class:`series-${field}`});
+      if (previous) {
+        const gap = missing || timestamp - previous.timestamp > 90 * 60 * 1000;
+        const attributes = {x1:previous.x, y1:previous.y, x2:current.x, y2:current.y,
+          stroke:color, "stroke-width":2, class:`series-${field}`};
+        if (gap) attributes["stroke-dasharray"] = "5 4";
+        const line = svgElement("line", attributes);
+        if (gap) {
+          const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+          title.textContent = t("gapLine");
+          line.appendChild(title);
+        }
       }
       const marker = svgElement("circle", {cx:current.x, cy:current.y, r:3, fill:color, class:`series-${field}`});
       const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
       title.textContent = `${point.time.slice(0, 16).replace("T", " ")} UTC · ${t(label)}: ${marketCommon.moneyText(point[field])}`;
       marker.appendChild(title);
       previous = current;
+      missing = false;
     }
   }
   for (const value of min === max ? [min] : [min, max]) {
@@ -115,6 +127,7 @@ function setLanguage() {
     const stale = item.observed_at && Date.now() - new Date(item.observed_at).getTime() > 2 * 3600000;
     $("#selected-subtitle").textContent = item.observed_at ? `${t("lastUpdate")}: ${new Date(item.observed_at).toLocaleString(language)} (${t("localTime")}) · ${new Date(item.observed_at).toLocaleString(language, {timeZone:"America/Los_Angeles", timeZoneName:"short"})} (${t("pacificTime")})${stale ? ` · ${t("stale")}` : ""}` : "";
     $("#metric-quantity").textContent = item.quantity?.toLocaleString(language) ?? "—";
+    marketCommon.renderMoney($("#metric-market-value"), item.market_value);
     $("#metric-sold").textContent = item.sold_per_day == null ? "—" : item.sold_per_day.toLocaleString(language, {maximumFractionDigits:1});
     if (unlisted) $("#status").textContent = t("unlisted");
   }

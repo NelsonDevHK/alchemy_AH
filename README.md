@@ -32,6 +32,31 @@ $python = 'C:\Users\Mspenguin\AppData\Local\Programs\Python\Python312\python.exe
 
 Open http://127.0.0.1:8000 after the first collection completes. Both terminals must stay open and the computer must stay on. Press **Ctrl+C** in each terminal to stop it. The loop follows expected provider snapshots and handles dashboard refresh requests. Collection start, finish, and provider snapshot times are logged in the collector terminal. If a collector exits unexpectedly or an older version is stopped, its lease can take up to 30 seconds to expire before another collector can start. To fetch once and exit, omit `--loop`; this administrative command bypasses the dashboard refresh limit, so do not run it alongside the loop. Do not run multiple collectors for the same market. The collector requests a maximum of approximately one upstream request per 1.1 seconds and fetches each market in pages; failures are logged and surfaced on the dashboard. If Python is installed elsewhere, change `$python` to its actual path.
 
+### Direct Blizzard collection
+
+The optional direct source uses a Battle.net API client ID and client secret. It has been tested with simulated API responses, not yet with a live account; WoW Forever endpoints and house-to-ruleset labels are not confirmed by Blizzard documentation. Do not post credentials in chat or commit them. Back up `market.db`, stop the current collector with **Ctrl+C**, and allow its lease to expire before starting this one. Restart the website to load the updated database schema and code.
+
+Install or update the dependencies using the command above. Open `.env` in the project folder and enter the client ID and a new client secret:
+
+```text
+BLIZZARD_CLIENT_ID=your-client-id
+BLIZZARD_CLIENT_SECRET=your-client-secret
+```
+
+Save it privately: `.env` stores the secret as plaintext and Git ignore is not encryption. The collector reads this file automatically, so you only need to configure it once. Then run:
+
+```powershell
+cd C:\Users\Mspenguin\Allproject\wowAH_dataAnalysis
+$python = 'C:\Users\Mspenguin\AppData\Local\Programs\Python\Python312\python.exe'
+& $python collector.py --source blizzard --loop
+```
+
+Environment variables take precedence over `.env`. The website does not need the credentials. Git and Docker ignore `.env` and `.env.*` files; ignore rules do not protect already tracked files or force-added files. For Kubernetes, use a Kubernetes Secret and inject the two variables only into the collector; never put the secret value in the manifest or image.
+
+Direct collection currently supports only US house ID 110 (`HOUSE_KEYS=2`). It fetches regular auctions and commodities separately, using each endpoint's `Last-Modified` as its item observation time. Both must succeed and their timestamps must be within five minutes; otherwise the collector reports an error and leaves the previous snapshot intact. The displayed market snapshot is the older of the two times. Different endpoints may publish late; retries do not make Blizzard update faster. Price history is preserved, and a conflicting existing observation is rejected rather than overwritten.
+
+Blizzard listings have item IDs but not names or categories. The direct collector uses previously collected item metadata and the local recipe catalog; it will not automatically discover newly listed items absent from both. To update the metadata, temporarily run the default Forever AH collector and then switch back. Direct data has no Forever AH 14-day market value or disappeared-auction estimate, so those fields display a dash. The current average is an unfiltered quantity-weighted listing average, rounded to copper, not Booty Bay Broker's filtered value.
+
 ## Preload recipes and item icons
 
 The project includes a local recipe catalog. To refresh it and preload icons, pause the collector with **Ctrl+C** and run:
@@ -50,9 +75,10 @@ Restart the collector afterwards. Restart the website if its code changed, then 
 ## Using the dashboard
 
 - Search by English name, Traditional Chinese name, or item ID. Item names show Chinese first with English below when a translation is available.
-- The heatmap includes every ingredient in the local recipe catalog and the restored bar, essence, acid and Fire Oil outputs. Use **Ingredients** to filter ingredients, including herbs and vials. Items without a current collected observation show **No collected price**; they may be unlisted or awaiting collection. Their history page can still show earlier observations.
+- The heatmap includes every ingredient in the local recipe catalog and the restored bar, essence, acid, dye and Fire Oil outputs. Use **Ingredients** to filter ingredients, including herbs and vials. Items without a current collected observation show **No collected price**; they may be unlisted or awaiting collection. Their history page can still show earlier observations.
 - Right-click a tile or use its star to add or remove a favorite; select **Favorites** to see saved items. Favorites use browser local storage without an expiry and a backup cookie with a 24-hour lifetime, renewed on dashboard visits and changes. The backup restores favorites if the local-storage entry is missing; a warning appears if it cannot be saved. Cookies are sent to servers on the same host, including other local ports. Favorites are separate per browser profile and website origin, are not synced across devices, and can be lost when site data is cleared or browser storage is evicted. Private browsing may discard them when closed; use the same address and browser profile each time.
 - **Size by** ranks and sizes the visible tiles by lowest unit price, estimated activity, daily increase, or daily decrease. **Equal** gives every tile the same size. Daily change compares the current lowest listed unit price to yesterday's last recorded lowest price, falling back to today's first recorded lowest price if yesterday's is unavailable. Days start at midnight US Pacific, with daylight saving applied. Green indicates an increase, red a decrease, and neutral means unchanged or unavailable. Missing, stale, or zero-baseline prices show no change; neither asking prices nor their changes are confirmed sales. Missing values and items moving in the opposite direction remain small.
+- Tiles show listed units, the age of the item's observation, the current quantity-weighted average, and Forever AH's 14-day market value: a recency-weighted average of daily 10th-percentile prices. Neither average is Booty Bay Broker's filtered current-listing market value. Values are saved on collection and show a dash when unavailable; older snapshots are not backfilled unless collected again. Daily change remains a same-house comparison, not a faction difference.
 - **HOT** marks the top 10 available items in the selected house by estimated disappeared auctions per day, independently of the current filter. Select **Estimated activity** to rank the full heatmap. These estimates may include cancellations, count auctions rather than units, and are not confirmed sales or last-hour volume.
 - Select a tile to open its own price-history page with lowest and average listing-price lines for the last seven days and a deposit estimate. Adjust quantity and duration to recalculate the deposit. Use **Back to market** to return.
 - Use the arrow at the middle of the right edge to open the sliding recipe drawer; close it with **Close**, the arrow, or Escape. It uses the local catalog of alchemy formulas, plus individually verified additions, including transmutations, Fire Oil and acids. Recipe products and ingredients use locally stored Traditional Chinese names when available; transmutations show their output and, for one-reagent conversions, their input in Chinese, alongside the full English recipe name. Search by recipe or ingredient; recipe names link to the history page when their product is on the heatmap. Recipe calculations reuse the selected house's collected market prices.
@@ -65,13 +91,13 @@ Restart the collector afterwards. Restart the website if its code changed, then 
 
 The default provider house **key** is 2 (US PvP Alliance, house ID 110). The collector and API can still collect or serve other houses via `HOUSE_KEYS`, but the dashboard does not display them. House-to-ruleset labels are unconfirmed.
 
-Local storage defaults to `market.db` (SQLite). For PostgreSQL, set `DATABASE_URL` for **both** processes, for example `postgresql://USER:PASSWORD@HOST:5432/DBNAME`; URL-encode special characters in credentials. PostgreSQL requires an approved, working psycopg installation and has not been integration-tested here. Configure secrets outside source control. Tables are created on first startup; startup also adds the `mean_unit` column to older databases. Back up existing databases before upgrading; other schema migrations are not provided.
+Local storage defaults to `market.db` (SQLite). For PostgreSQL, set `DATABASE_URL` for **both** processes, for example `postgresql://USER:PASSWORD@HOST:5432/DBNAME`; URL-encode special characters in credentials. PostgreSQL requires an approved, working psycopg installation and has not been integration-tested here. Configure secrets outside source control. Tables are created on first startup; startup also adds the price and snapshot-batch columns needed by current versions. Back up existing databases before upgrading; other schema migrations are not provided.
 
 Older databases may retain unused account tables from a previous version; upgrading does not automatically delete existing data.
 
 ## Interpretation and limitations
 
-- Each observation is a provider snapshot, deduplicated by house, item and source timestamp. Non-ingredient items disappear from the heatmap when absent from the last successful complete snapshot; recipe ingredients remain visible without a price. Removed items retain their stored history. The chart plots the provider's minimum and mean unit listing prices at their observed times, not completed sales. It leaves gaps for missing values or observations more than 90 minutes apart. Mean prices are stored from this version onward; older averages remain unavailable unless the same snapshot is collected again. History starts when collection starts.
+- Each observation is a provider snapshot, deduplicated by house, item and source timestamp. Non-ingredient items disappear from the heatmap when absent from the last successful complete snapshot; recipe ingredients remain visible without a price. Removed items retain their stored history. The chart plots the provider's minimum and mean unit listing prices at their observed times, not completed sales. Dashed lines connect observations across missing values or observations more than 90 minutes apart; prices in those gaps are unknown. Mean prices are stored from this version onward; older averages remain unavailable unless the same snapshot is collected again. History starts when collection starts.
 - Estimated auctions per day is the provider's estimate, not item quantity or confirmed transactions; cancelled auctions may be included. Listed quantity is supply, not volume.
 - Deposit uses Alliance/Horde rates supplied for 2/8/24 hours (5/20/60% of vendor value, minimum 1 copper). Integer rounding is assumed to be down and is not verified in-game. Neutral/Blackwater is unsupported, and unavailable vendor prices are not guessed.
 - Recipe auction cuts are rounded down to whole copper. Deposit and cut rounding are estimates and have not been verified in-game. Recipe deposits use the Alliance/Horde rates and are not estimates for Blackwater/neutral houses.

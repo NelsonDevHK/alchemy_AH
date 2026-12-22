@@ -98,8 +98,8 @@ def market(house: int, q: str = Query(default="", max_length=100), category: str
         selected_house = execute(db, "SELECT * FROM houses WHERE key = ?", (house,)).fetchone()
         if selected_house is None:
             raise HTTPException(404, "House has not been collected")
-        entries = execute(db, """SELECT i.id, i.name, i.category, i.vendor_sell, o.observed_at,
-            o.min_unit, o.median_unit, o.quantity, o.listings, o.sold_per_day,
+        entries = execute(db, """SELECT i.id, i.name, i.category, i.vendor_sell, o.observed_at, p.current_at,
+            o.min_unit, o.median_unit, o.mean_unit, o.market_value, o.quantity, o.listings, o.sold_per_day,
             COALESCE(
                 (SELECT prior.min_unit FROM observations prior
                  WHERE prior.house_key=p.house_key AND prior.item_id=i.id
@@ -113,45 +113,50 @@ def market(house: int, q: str = Query(default="", max_length=100), category: str
             FROM items i
             JOIN market_presence p ON p.item_id=i.id AND p.house_key=?
             JOIN observations o ON o.item_id=i.id AND o.house_key=p.house_key
-            WHERE p.seen_at=? AND o.id=(
+            WHERE p.seen_at=? AND ((? IS NULL AND p.batch_id IS NULL) OR p.batch_id=?) AND o.id=(
                 SELECT o2.id FROM observations o2 WHERE o2.house_key=p.house_key AND o2.item_id=i.id
+                AND (p.current_at IS NULL OR o2.observed_at=p.current_at)
                 ORDER BY o2.observed_at DESC, o2.id DESC LIMIT 1)
             ORDER BY i.name""", (yesterday.isoformat(), today.isoformat(), today.isoformat(),
-                                  tomorrow.isoformat(), house, selected_house["snapshot_at"])).fetchall()
+                                  tomorrow.isoformat(), house, selected_house["snapshot_at"],
+                                  selected_house["batch_id"], selected_house["batch_id"])).fetchall()
         rows = []
         recipe_prices = {}
         snapshot_at = iso(selected_house["snapshot_at"])
+        direct = selected_house["batch_id"] is not None
         snapshot_is_today = snapshot_at is not None and today <= datetime.fromisoformat(snapshot_at) < tomorrow
         for item in entries:
-            if iso(item["observed_at"]) == snapshot_at and item["min_unit"] is not None:
+            is_current = iso(item["observed_at"]) == (iso(item["current_at"]) if item["current_at"] else snapshot_at)
+            if is_current and item["min_unit"] is not None:
                 recipe_prices[str(item["id"])] = item["min_unit"]
             if item["category"] == "product" and item["id"] not in outputs and item["id"] not in ingredients:
                 continue
             zh = TRANSLATIONS.get(item["id"])
             baseline = item["baseline_unit"]
             change_pct = None
-            if (snapshot_is_today and iso(item["observed_at"]) == snapshot_at
+            if (snapshot_is_today and is_current
                     and item["min_unit"] is not None and baseline is not None and baseline > 0):
                 change_pct = (item["min_unit"] - baseline) * 100 / baseline
             rows.append({
                 "id": item["id"], "name": item["name"], "name_zh": zh, "category": item["category"],
                 "vendor_sell": item["vendor_sell"], "observed_at": iso(item["observed_at"]),
-                "min_unit": item["min_unit"], "median_unit": item["median_unit"],
+                "min_unit": item["min_unit"], "median_unit": item["median_unit"], "mean_unit": item["mean_unit"],
+                "market_value": None if direct else item["market_value"],
                 "quantity": item["quantity"], "listings": item["listings"],
-                "sold_per_day": item["sold_per_day"], "change_pct": change_pct,
+                "sold_per_day": None if direct else item["sold_per_day"], "change_pct": change_pct,
                 "is_ingredient": item["id"] in ingredients, "unavailable": False,
             })
         present = {row["id"] for row in rows}
         for item_id, ingredient in ingredients.items():
             if item_id not in present:
                 rows.append({**ingredient, "category": "ingredient", "vendor_sell": None,
-                             "observed_at": None, "min_unit": None, "median_unit": None,
+                             "observed_at": None, "min_unit": None, "median_unit": None, "mean_unit": None, "market_value": None,
                              "quantity": None, "listings": None, "sold_per_day": None, "change_pct": None,
                              "is_ingredient": True, "unavailable": True})
         for item_id, product in outputs.items():
             if item_id not in present and item_id not in ingredients:
                 rows.append({**product, "category": "product", "vendor_sell": None,
-                             "observed_at": None, "min_unit": None, "median_unit": None,
+                             "observed_at": None, "min_unit": None, "median_unit": None, "mean_unit": None, "market_value": None,
                              "quantity": None, "listings": None, "sold_per_day": None, "change_pct": None,
                              "is_ingredient": False, "unavailable": True})
         term = q.strip().casefold()

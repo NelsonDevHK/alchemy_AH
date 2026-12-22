@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 RECIPE_CATALOG_PATH = Path(__file__).resolve().parent / "data" / "recipes.json"
-TRACKED_RECIPE_OUTPUTS = re.compile(r"\b(?:bar|essence|acid)\b|\bfire oil\b", re.IGNORECASE)
+TRACKED_RECIPE_OUTPUTS = re.compile(r"\b(?:bar|essence|acid|dye)\b|\bfire oil\b", re.IGNORECASE)
 
 # Market and recipe item names checked against Wowhead's Forever Traditional Chinese tooltips on 2026-12-18.
 TRANSLATIONS = {

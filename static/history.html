@@ -7,7 +7,7 @@
   <link rel="icon" href="/favicon.ico?v=1" type="image/x-icon">
   <link rel="stylesheet" href="/assets/style.css?v=7">
   <script src="/assets/common.js" defer></script>
-  <script src="/assets/history.js?v=6" defer></script>
+  <script src="/assets/history.js?v=8" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -17,10 +17,10 @@
     <div class="dashboard">
       <section class="panel chart-panel">
         <div class="panel-head"><h2 data-i18n="priceHistory">Price history</h2><div class="range">7D <span data-i18n="historyWindow">HISTORY</span></div></div>
-        <div class="metrics"><div><span data-i18n="lowest">Lowest / unit</span><strong id="metric-price">—</strong></div><div><span data-i18n="listed">Listed units</span><strong id="metric-quantity">—</strong></div><div><span data-i18n="estimated">Est. disappeared auctions / day</span><strong id="metric-sold">—</strong></div></div>
+        <div class="metrics"><div><span data-i18n="lowest">Lowest / unit</span><strong id="metric-price">—</strong></div><div><span data-i18n="marketValue">14-day market value</span><strong id="metric-market-value">—</strong></div><div><span data-i18n="listed">Listed units</span><strong id="metric-quantity">—</strong></div><div><span data-i18n="estimated">Est. disappeared auctions / day</span><strong id="metric-sold">—</strong></div></div>
         <div class="chart-legend"><span class="legend-low" data-i18n="lowestLine">Lowest listing</span><span class="legend-mean" data-i18n="meanLine">Average listing</span></div>
         <div class="chart-wrap"><svg id="chart" viewBox="0 0 900 280" role="img" aria-label="Observed lowest and average listing prices over time"></svg><p id="chart-empty">Loading…</p></div>
-        <p class="footnote" data-i18n="chartNote">Prices are listing snapshots, not trades. Average prices were not saved in older snapshots. Missing observations appear as gaps. Estimated disappeared auctions include cancellations.</p>
+        <p class="footnote" data-i18n="chartNote">Prices are listing snapshots, not trades. Dashed lines connect observations across missing data; prices between them are unknown. Average prices were not saved in older snapshots. Forever AH's market value is a recency-weighted 14-day average of daily 10th-percentile prices. Estimated disappeared auctions include cancellations.</p>
       </section>
       <aside class="panel deposit-panel">
         <p class="eyebrow" data-i18n="sellTools">SELLING TOOLS</p><h2 data-i18n="deposit">Deposit calculator</h2>

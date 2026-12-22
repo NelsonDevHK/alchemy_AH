@@ -33,7 +33,7 @@ function historyPage() {
   return context;
 }
 
-test("plots lowest and mean as separate lines and preserves missing-data gaps", () => {
+test("connects observations with dashed lines across missing data", () => {
   const context = historyPage();
   context.testPoints = [
     {time: "2026-12-18T00:00:00+00:00", price: 10, mean: 20},
@@ -45,8 +45,11 @@ test("plots lowest and mean as separate lines and preserves missing-data gaps", 
   vm.runInContext("points = testPoints; renderChart()", context);
   const nodes = context.document.querySelector("#chart").children;
   const series = (tag, name) => nodes.filter(node => node.tag === tag && node.attributes.class === `series-${name}`);
-  assert.equal(series("line", "price").length, 3);
-  assert.equal(series("line", "mean").length, 1);
+  assert.equal(series("line", "price").length, 4);
+  assert.equal(series("line", "mean").length, 3);
+  assert.equal(series("line", "price").filter(line => line.attributes["stroke-dasharray"]).length, 1);
+  assert.equal(series("line", "mean").filter(line => line.attributes["stroke-dasharray"]).length, 2);
+  assert.match(series("line", "mean")[1].children[0].textContent, /Missing data/);
   assert.equal(series("circle", "price").length, 5);
   assert.equal(series("circle", "mean").length, 4);
   assert.notEqual(series("line", "price")[0].attributes.stroke, series("line", "mean")[0].attributes.stroke);
@@ -62,4 +65,16 @@ test("handles a single observation and an empty history", () => {
   vm.runInContext("points = []; renderChart()", context);
   assert.equal(context.document.querySelector("#chart").children.length, 0);
   assert.equal(context.document.querySelector("#chart-empty").hidden, false);
+});
+
+test("item details show the provider market value and its quantity", () => {
+  const context = historyPage();
+  context.marketCommon.renderMoney = (element, value) => { element.textContent = value == null ? "—" : `${value}c`; };
+  context.testItem = {market_value: 5328, quantity: 3527, sold_per_day: null};
+  vm.runInContext("item = testItem; setLanguage()", context);
+  assert.equal(context.document.querySelector("#metric-market-value").textContent, "5328c");
+  assert.equal(context.document.querySelector("#metric-quantity").textContent, "3,527");
+  context.testItem.market_value = null;
+  vm.runInContext("setLanguage()", context);
+  assert.equal(context.document.querySelector("#metric-market-value").textContent, "—");
 });

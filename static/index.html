@@ -7,7 +7,7 @@
   <link rel="icon" href="/favicon.ico?v=1" type="image/x-icon">
   <link rel="stylesheet" href="/assets/style.css?v=11">
   <script src="/assets/common.js" defer></script>
-  <script src="/assets/app.js?v=18" defer></script>
+  <script src="/assets/app.js?v=20" defer></script>
 </head>
 <body>
   <main class="shell market-shell">
@@ -19,6 +19,7 @@
       <section class="panel market-panel">
         <div class="panel-head"><div><p class="eyebrow" data-i18n="overview">MARKET OVERVIEW</p><h2 data-i18n="heatmap">Market heatmap</h2></div><input id="search" type="search" placeholder="Search items or ID" aria-label="Search items or ID"></div>
         <p class="footnote" data-i18n="changeNote">Daily change compares the lowest listing with yesterday's last recorded price, or today's first if unavailable (US Pacific). Green rises; red falls; neutral is unchanged or unavailable.</p>
+        <p class="footnote" data-i18n="marketValueNote">Current average is quantity-weighted without removing outliers. Forever AH's 14-day market value uses daily 10th-percentile prices and is unavailable from Blizzard; neither is Booty Bay Broker's filtered value.</p>
         <div class="heatmap-controls">
           <div id="filters" class="filters"></div>
           <label class="size-control"><span data-i18n="sizeBy">Size by</span><select id="size-by"><option value="price" data-i18n="sizePrice">Price</option><option value="activity" data-i18n="sizeActivity">Estimated activity</option><option value="gainers" data-i18n="sizeGainers">Increase %</option><option value="losers" data-i18n="sizeLosers">Decrease %</option><option value="equal" data-i18n="sizeEqual">Equal</option></select></label>

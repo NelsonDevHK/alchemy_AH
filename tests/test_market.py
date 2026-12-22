@@ -17,6 +17,7 @@ TEMP = tempfile.TemporaryDirectory()
 os.environ["DATABASE_URL"] = "sqlite:///" + str(Path(TEMP.name) / "test.db").replace("\\", "/")
 
 from app import app, pacific_day_bounds  # noqa: E402
+from blizzard import BlizzardProvider, fetch_blizzard_market  # noqa: E402
 from catalog import category, recipe_outputs, tracked_recipe_outputs  # noqa: E402
 from collector import collect_once, fetch_market, save_market  # noqa: E402
 from collector import run_loop  # noqa: E402
@@ -269,7 +270,7 @@ class MarketTests(unittest.TestCase):
         row["current"]["ts"] = original.astimezone(timezone(timedelta(hours=8))).isoformat()
         self.assertEqual(save_market(self.house, [row]), 0)
 
-    def test_existing_database_gains_mean_column_without_losing_observations(self):
+    def test_existing_database_gains_price_columns_without_losing_observations(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "old.db"
             with closing(sqlite3.connect(path)) as old, old:
@@ -281,8 +282,117 @@ class MarketTests(unittest.TestCase):
                 init_db()
                 init_db()
                 with connection() as db:
-                    row = execute(db, "SELECT min_unit, mean_unit FROM observations").fetchone()
-                    self.assertEqual((row["min_unit"], row["mean_unit"]), (123, None))
+                    row = execute(db, "SELECT min_unit, mean_unit, market_value FROM observations").fetchone()
+                    self.assertEqual((row["min_unit"], row["mean_unit"], row["market_value"]), (123, None, None))
+
+    def test_market_value_is_saved_and_missing_values_can_be_backfilled(self):
+        snapshot = datetime.now(timezone.utc)
+        house = {"house_key": 97, "house_id": 110, "name": "Test", "_snapshot": snapshot.isoformat()}
+        row = dict(self.row, current=dict(self.row["current"], ts=snapshot.isoformat()), stats={})
+        save_market(house, [row])
+        with TestClient(app) as client:
+            get_item = lambda: client.get("/api/market", params={"house": 97, "q": "13468"}).json()["items"][0]
+            self.assertIsNone(get_item()["market_value"])
+            save_market(house, [dict(row, stats={"market_value": 5328})])
+            self.assertEqual(get_item()["market_value"], 5328)
+            save_market(house, [dict(row, stats={"market_value": 6000})])
+            self.assertEqual(get_item()["market_value"], 5328)
+            unavailable = client.get("/api/market", params={"house": 97, "q": "8845"}).json()["items"][0]
+            self.assertIsNone(unavailable["market_value"])
+
+    def test_blizzard_combines_commodities_and_regular_auctions_without_stale_presence(self):
+        from email.utils import format_datetime
+
+        stamp = datetime.now(timezone.utc).replace(microsecond=0) - timedelta(minutes=2)
+        requests = []
+        market = {
+            "regular": [{"item": {"id": 13444}, "quantity": 2, "buyout": 700}],
+            "commodities": [{"item": {"id": 8845}, "quantity": 10, "unit_price": 2500},
+                            {"item": {"id": 8845}, "quantity": 2, "unit_price": 3000}],
+        }
+
+        def response(request):
+            requests.append(request)
+            if request.url.host == "oauth.battle.net":
+                return httpx.Response(200, json={"access_token": "test-token"})
+            self.assertEqual(request.headers["Authorization"], "Bearer test-token")
+            self.assertEqual(request.url.params["namespace"], "dynamic-forever-us")
+            commodity = request.url.path.endswith("/commodities")
+            return httpx.Response(200, headers={"Last-Modified": format_datetime(
+                stamp + (timedelta(minutes=1) if commodity else timedelta()), usegmt=True)},
+                json={"auctions": market["commodities" if commodity else "regular"]})
+
+        metadata = {
+            8845: {"item_id": 8845, "name": "Ghost Mushroom", "_category": "herb", "sell_price": 375},
+            13444: {"item_id": 13444, "name": "Major Mana Potion", "_category": "potion", "sell_price": 100},
+        }
+        with patch.dict(os.environ, {"BLIZZARD_CLIENT_ID": "id", "BLIZZARD_CLIENT_SECRET": "secret"}), \
+                patch("blizzard.item_metadata", return_value=metadata):
+            provider = BlizzardProvider()
+            provider.client.close()
+            provider.client = httpx.Client(transport=httpx.MockTransport(response))
+            self.addCleanup(provider.close)
+            house, rows = fetch_blizzard_market(provider, 2)
+            self.assertEqual(len(requests), 3)
+            by_id = {row["item"]["item_id"]: row for row in rows}
+            current = by_id[8845]["current"]
+            self.assertEqual((current["min_unit"], current["mean_unit"], current["quantity"], current["listings"]),
+                             (2500, 2583, 12, 2))
+            self.assertEqual(by_id[13444]["current"]["min_unit"], 350)
+            save_market(house, rows, {8845}, {13444})
+            with TestClient(app) as client:
+                data = client.get("/api/market", params={"house": 2}).json()
+                items = {item["id"]: item for item in data["items"]}
+                self.assertEqual(items[8845]["min_unit"], 2500)
+                self.assertEqual(items[8845]["mean_unit"], 2583)
+                self.assertEqual(items[13444]["min_unit"], 350)
+                self.assertEqual(items[8845]["observed_at"], (stamp + timedelta(minutes=1)).isoformat())
+                self.assertEqual(data["recipe_prices"]["8845"], 2500)
+                self.assertEqual(data["recipe_prices"]["13444"], 350)
+                self.assertIsNone(items[8845]["market_value"])
+                conflicting = dict(by_id[8845], current=dict(current, min_unit=1))
+                with self.assertRaisesRegex(ValueError, "conflicts"):
+                    save_market(house, [conflicting], {8845}, {13444})
+                self.assertEqual(client.get("/api/market", params={"house": 2, "q": "8845"})
+                                 .json()["items"][0]["min_unit"], 2500)
+                legacy_house = {key: value for key, value in house.items() if key != "_current_per_item"}
+                legacy = {"item": {"item_id": 13444, "name": "Major Mana Potion",
+                                   "item_class": "Consumable", "item_subclass": "Potions", "sell_price": 100},
+                          "current": {"ts": stamp.isoformat(), "min_unit": 350}}
+                save_market(legacy_house, [legacy], {8845}, {13444})
+                item = client.get("/api/market", params={"house": 2, "q": "8845"}).json()["items"][0]
+                self.assertTrue(item["unavailable"])
+                market["commodities"] = [{"item": {"id": 999999}, "quantity": 1, "unit_price": 5}]
+                house, rows = fetch_blizzard_market(provider, 2)
+                save_market(house, rows, {8845}, {13444})
+                item = client.get("/api/market", params={"house": 2, "q": "8845"}).json()["items"][0]
+                self.assertTrue(item["unavailable"])
+
+    def test_blizzard_rejects_inconsistent_snapshots_and_missing_credentials(self):
+        with patch.dict(os.environ, {}, clear=True), patch("blizzard.ENV_PATH", Path(TEMP.name) / "missing.env"):
+            with self.assertRaisesRegex(ValueError, "BLIZZARD_CLIENT_ID"):
+                BlizzardProvider()
+        provider = Mock()
+        stamp = datetime.now(timezone.utc)
+        provider.auctions.side_effect = [(stamp, [{"item": {"id": 8845}, "quantity": 1, "buyout": 1}]),
+                                         (stamp + timedelta(minutes=6),
+                                          [{"item": {"id": 8845}, "quantity": 1, "unit_price": 1}])]
+        with self.assertRaisesRegex(ValueError, "more than five minutes"):
+            fetch_blizzard_market(provider, 2)
+
+    def test_blizzard_loads_local_credentials_and_prefers_environment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / ".env"
+            config.write_text('BLIZZARD_CLIENT_ID=file-id\nBLIZZARD_CLIENT_SECRET="file-secret"\n', encoding="utf-8")
+            with patch("blizzard.ENV_PATH", config), patch.dict(os.environ, {}, clear=True):
+                provider = BlizzardProvider()
+                self.addCleanup(provider.close)
+                self.assertEqual((provider.client_id, provider.secret), ("file-id", "file-secret"))
+                with patch.dict(os.environ, {"BLIZZARD_CLIENT_ID": "environment-id",
+                                            "BLIZZARD_CLIENT_SECRET": "environment-secret"}):
+                    provider = BlizzardProvider()
+                    self.addCleanup(provider.close)
+                    self.assertEqual((provider.client_id, provider.secret), ("environment-id", "environment-secret"))
 
     def test_history_preserves_provider_mean_and_fills_missing_duplicate(self):
         start = datetime.now(timezone.utc) - timedelta(hours=2)
@@ -343,6 +453,28 @@ class MarketTests(unittest.TestCase):
             self.assertNotIn("3382", data["recipe_prices"])
             all_items = client.get("/api/market", params={"house": 93}).json()["items"]
             self.assertNotIn(8827, [item["id"] for item in all_items])
+
+    def test_alchemy_dyes_appear_in_heatmap_with_prices_and_unavailable_state(self):
+        snapshot = datetime.now(timezone.utc).isoformat()
+        house = {"house_key": 96, "house_id": 110, "name": "Test", "_snapshot": snapshot}
+        dyes = {9210: "Ghost Dye", 249409: "Cerulean Dye", 249430: "Magenta Dye", 249431: "Viridian Dye"}
+        rows = [
+            {"item": {"item_id": item_id, "name": name, "item_class": "Trade Goods",
+                      "item_subclass": "Other"},
+             "current": {"ts": snapshot, "min_unit": 100 + item_id}}
+            for item_id, name in dyes.items() if item_id != 249431
+        ]
+        save_market(house, rows, set(), set(dyes))
+        with TestClient(app) as client:
+            items = client.get("/api/market", params={"house": 96, "q": "dye"}).json()["items"]
+            by_id = {item["id"]: item for item in items}
+            for item_id in (9210, 249409, 249430):
+                self.assertEqual(by_id[item_id]["min_unit"], 100 + item_id)
+                self.assertFalse(by_id[item_id]["unavailable"])
+            self.assertTrue(by_id[249431]["unavailable"])
+            self.assertIsNone(by_id[249431]["min_unit"])
+            translated = client.get("/api/market", params={"house": 96, "q": "幻象染料"}).json()["items"]
+            self.assertEqual([item["id"] for item in translated], [9210])
 
     def test_daily_heatmap_change_uses_previous_close_or_today_open(self):
         snapshot = datetime(2026, 1, 16, 15, tzinfo=timezone.utc)
@@ -471,7 +603,7 @@ class MarketTests(unittest.TestCase):
                 self.assertNotIn('id="language"', html)
             index = client.get("/")
             self.assertEqual(index.headers["cache-control"], "no-cache")
-            self.assertIn('src="/assets/app.js?v=18"', index.text)
+            self.assertIn('src="/assets/app.js?v=20"', index.text)
             self.assertNotIn('id="house"', index.text)
             self.assertIn("US PvP Alliance", index.text)
             self.assertEqual(client.get("/assets/app.js?v=13").headers["cache-control"], "no-cache")

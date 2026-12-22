@@ -390,10 +390,45 @@ test("daily change colors and sizing distinguish gains, losses and neutral value
     ({id: i + 1, name: `Item ${i + 1}`, category: "herb", min_unit: 100, change_pct: change}));
   vm.runInContext('items = testItems; $("#size-by").value = "gainers"; renderTiles()', context);
   assert.deepEqual(cards.map(card => card.children[0].className.trim()), ["tile up", "tile down", "tile", "tile"]);
-  assert.deepEqual(cards.map(card => card.children[0].children[2].textContent), ["+10.0%", "-20.0%", "0.0%", "—"]);
+  assert.deepEqual(cards.map(card => card.children[0].children[6].textContent),
+    ["Daily change: +10.0%", "Daily change: -20.0%", "Daily change: 0.0%", "Daily change: —"]);
   assert.equal(vm.runInContext('sizeScore(testItems[0], "gainers")', context), 10);
   assert.equal(vm.runInContext('sizeScore(testItems[1], "gainers")', context), null);
   assert.equal(vm.runInContext('sizeScore(testItems[1], "losers")', context), 20);
+});
+
+test("heatmap shows source market value, quantity, age and missing values", () => {
+  const context = dashboard();
+  const cards = [];
+  function node() {
+    return {children: [], dataset: {}, classList: {add() {}},
+      append(...children) { this.children.push(...children); },
+      appendChild(child) { this.children.push(child); },
+      setAttribute() {}, addEventListener() {}};
+  }
+  context.document.createElement = node;
+  const container = context.document.querySelector("#tiles");
+  container.replaceChildren = () => { cards.length = 0; };
+  container.appendChild = card => cards.push(card);
+  context.marketCommon = {icon: () => node(), renderMoney(element, value) { element.textContent = value == null ? "—" : `${value}c`; }};
+  context.testItems = [
+    {id: 1, name: "Herb", category: "herb", min_unit: 2520, market_value: 5328, mean_unit: 2874, quantity: 3527,
+      observed_at: new Date(Date.now() - 62 * 60000).toISOString()},
+    {id: 2, name: "Unlisted", category: "herb", unavailable: true},
+  ];
+  vm.runInContext("items = testItems; renderTiles()", context);
+  const listed = cards[0].children[0].children;
+  assert.equal(listed[2].children[0], "14-day market value: ");
+  assert.equal(listed[2].children[1].textContent, "5328c");
+  assert.equal(listed[3].children[1].textContent, "2874c");
+  assert.equal(listed[4].textContent, "Listed units: 3,527");
+  assert.equal(listed[5].textContent, "Age: 1 h");
+  const unlisted = cards[1].children[0].children;
+  assert.equal(unlisted[2].children[1].textContent, "—");
+  assert.equal(unlisted[3].children[1].textContent, "—");
+  assert.equal(unlisted[4].textContent, "Listed units: —");
+  assert.equal(unlisted[5].textContent, "Age: —");
+  assert.equal(vm.runInContext('observationAge("invalid")', context), "—");
 });
 
 test("activity ranks current items globally without promoting favorites", () => {

@@ -26,6 +26,8 @@ const strings = {
     recipeProfit: "Profit if sold", recipeDeposit2: "Deposit lost if unsold (2h)", recipeDeposit8: "Deposit lost if unsold (8h)",
     noResults: "No matching items.", noHouses: "US PvP Alliance (ID 110) has not been collected. Start the collector as described in the README.",
     loading: "Loading market...", lastUpdate: "Last item update", stale: "STALE", noCollectedPrice: "No collected price",
+    marketValue: "14-day market value", currentAverage: "Current average / unit", age: "Age", minutes: "min", hours: "h", days: "d", dailyChange: "Daily change",
+    marketValueNote: "Current average is quantity-weighted without removing outliers. Forever AH's 14-day market value uses daily 10th-percentile prices and is unavailable from Blizzard; neither is Booty Bay Broker's filtered value.",
     runOk: "Last collection", runError: "Collection failed", sourceError: "Unable to load data",
     noDeposit: "Deposit unavailable for this market or item.", unknown: "Unknown", samples: "observations",
     snapshot: "Market snapshot", localTime: "local", pacificTime: "US Pacific",
@@ -61,6 +63,8 @@ const strings = {
     recipeProfit: "售出後利潤", recipeDeposit2: "未售出損失押金（2 小時）", recipeDeposit8: "未售出損失押金（8 小時）",
     noResults: "沒有符合的物品。", noHouses: "尚未收集美服 PvP 聯盟（ID 110）的市場資料，請依 README 啟動收集器。",
     loading: "正在載入市場...", lastUpdate: "物品最後更新", stale: "資料過期", noCollectedPrice: "尚無收集價格",
+    marketValue: "14 日市場價值", currentAverage: "目前平均單價", age: "資料時間", minutes: "分", hours: "小時", days: "日", dailyChange: "每日變動",
+    marketValueNote: "目前平均單價按數量加權，不排除離群值。Forever AH 的 14 日市場價值使用每日第 10 百分位價格；Blizzard 未提供。兩者都不同於 Booty Bay Broker 的過濾價值。",
     runOk: "最後收集時間", runError: "收集失敗", sourceError: "無法載入資料",
     noDeposit: "此市場或物品無法計算押金。", unknown: "未知", samples: "筆觀察資料",
     snapshot: "市場快照", localTime: "本地時間", pacificTime: "美國太平洋時間",
@@ -162,6 +166,15 @@ try {
 const t = key => strings[language][key];
 const displayName = item => item.name_zh || item.name;
 const time = value => value ? `${new Date(value).toLocaleString(language)} (${t("localTime")}) · ${new Date(value).toLocaleString(language, {timeZone:"America/Los_Angeles", timeZoneName:"short"})} (${t("pacificTime")})` : t("unknown");
+
+function observationAge(value) {
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp) || timestamp > Date.now()) return "—";
+  const minutes = Math.floor((Date.now() - timestamp) / 60000);
+  if (minutes < 60) return `${minutes} ${t("minutes")}`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)} ${t("hours")}`;
+  return `${Math.floor(minutes / 1440)} ${t("days")}`;
+}
 
 async function get(path, options = {}) {
   const response = await fetch(path, options);
@@ -310,10 +323,25 @@ function renderTiles() {
     if (item.unavailable) price.textContent = t("noCollectedPrice");
     else marketCommon.renderMoney(price, item.min_unit);
     const change = document.createElement("small");
-    change.textContent = item.change_pct == null ? "—" : `${item.change_pct > 0 ? "+" : ""}${item.change_pct.toFixed(1)}%`;
+    change.textContent = `${t("dailyChange")}: ${item.change_pct == null ? "—" : `${item.change_pct > 0 ? "+" : ""}${item.change_pct.toFixed(1)}%`}`;
+    const marketValue = document.createElement("small");
+    marketValue.append(`${t("marketValue")}: `);
+    const marketAmount = document.createElement("span");
+    marketCommon.renderMoney(marketAmount, item.market_value);
+    marketValue.appendChild(marketAmount);
+    const average = document.createElement("small");
+    average.append(`${t("currentAverage")}: `);
+    const averageAmount = document.createElement("span");
+    marketCommon.renderMoney(averageAmount, item.mean_unit);
+    average.appendChild(averageAmount);
+    const quantity = document.createElement("small");
+    quantity.textContent = `${t("listed")}: ${item.quantity == null ? "—" : item.quantity.toLocaleString(language)}`;
+    const age = document.createElement("small");
+    age.textContent = `${t("age")}: ${item.observed_at ? observationAge(item.observed_at) : "—"}`;
+    if (item.observed_at) age.title = time(item.observed_at);
     labels.append(name, english);
     identity.append(marketCommon.icon(item.id), labels);
-    button.append(identity, price, change);
+    button.append(identity, price, marketValue, average, quantity, age, change);
     if (activityScore(item) != null) {
       const activity = document.createElement("small");
       activity.textContent = `${t("activity")}: ${item.sold_per_day.toLocaleString(language, {maximumFractionDigits:1})}`;

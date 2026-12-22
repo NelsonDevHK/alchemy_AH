@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 
 import httpx
 from catalog import category, recipe_ingredients, recipe_outputs
+from blizzard import BlizzardProvider, fetch_blizzard_market
 from db import connection, execute, init_db
 from refresh import assert_owner, begin_collection, finish_collection, heartbeat, release
 
@@ -120,14 +121,20 @@ def save_market(house: dict, rows: list[dict], ingredient_ids: set[int] | None =
         if owner is not None:
             assert_owner(db, house_key, owner)
         snapshot_at = parse_time(house["_snapshot"]).isoformat()
-        execute(db, """INSERT INTO houses (key, house_id, name, snapshot_at) VALUES (?, ?, ?, ?)
+        direct = house.get("_current_per_item", False)
+        batch_id = uuid.uuid4().hex if direct else None
+        previous = execute(db, "SELECT snapshot_at FROM houses WHERE key=?", (house_key,)).fetchone()
+        if direct and previous and parse_time(previous["snapshot_at"]) > parse_time(snapshot_at):
+            raise ValueError("Blizzard snapshot is older than the saved market snapshot")
+        execute(db, """INSERT INTO houses (key, house_id, name, snapshot_at, batch_id) VALUES (?, ?, ?, ?, ?)
             ON CONFLICT (key) DO UPDATE SET house_id=excluded.house_id,
-            name=excluded.name, snapshot_at=excluded.snapshot_at""",
-            (house_key, house["house_id"], house["name"], snapshot_at))
+            name=excluded.name, snapshot_at=excluded.snapshot_at, batch_id=excluded.batch_id""",
+            (house_key, house["house_id"], house["name"], snapshot_at, batch_id))
         for entry in rows:
             raw = entry["item"]
             current = entry.get("current")
-            item_category = category(raw) or (
+            item_category = raw.get("_category") if direct else category(raw)
+            item_category = item_category or (
                 "ingredient" if ingredient_ids is not None and raw["item_id"] in ingredient_ids else
                 "product" if output_ids is not None and raw["item_id"] in output_ids else None)
             if not current or item_category is None:
@@ -136,37 +143,51 @@ def save_market(house: dict, rows: list[dict], ingredient_ids: set[int] | None =
             execute(db, """INSERT INTO items (id, name, category, vendor_sell) VALUES (?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE SET name=excluded.name, category=excluded.category,
                 vendor_sell=excluded.vendor_sell""", (item_id, raw["name"], item_category, raw.get("sell_price")))
-            execute(db, """INSERT INTO market_presence (house_key, item_id, seen_at) VALUES (?, ?, ?)
-                ON CONFLICT (house_key, item_id) DO UPDATE SET seen_at=excluded.seen_at""",
-                (house_key, item_id, snapshot_at))
             observed = parse_time(current["ts"]).isoformat()
+            execute(db, """INSERT INTO market_presence (house_key, item_id, seen_at, current_at, batch_id)
+                VALUES (?, ?, ?, ?, ?) ON CONFLICT (house_key, item_id) DO UPDATE SET
+                seen_at=excluded.seen_at, current_at=excluded.current_at, batch_id=excluded.batch_id""",
+                (house_key, item_id, snapshot_at, observed if direct else None, batch_id))
             stats = entry.get("stats") or {}
             cursor = execute(db, """INSERT INTO observations
-                (house_key, item_id, observed_at, min_unit, median_unit, mean_unit, quantity, listings, sold_per_day, change_pct)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (house_key, item_id, observed_at, min_unit, median_unit, mean_unit, market_value, quantity, listings, sold_per_day, change_pct)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (house_key, item_id, observed_at) DO NOTHING""",
                 (house_key, item_id, observed, current.get("min_unit"), current.get("median_unit"),
-                 current.get("mean_unit"), current.get("quantity"), current.get("listings"), stats.get("sold_per_day"),
-                 entry.get("median_change_pct")))
+                 current.get("mean_unit"), stats.get("market_value"), current.get("quantity"), current.get("listings"),
+                 stats.get("sold_per_day"), entry.get("median_change_pct")))
             inserted += cursor.rowcount
+            if cursor.rowcount == 0 and direct:
+                old = execute(db, """SELECT min_unit, median_unit, mean_unit, quantity, listings FROM observations
+                    WHERE house_key=? AND item_id=? AND observed_at=?""", (house_key, item_id, observed)).fetchone()
+                if any(old[field] is not None and current.get(field) is not None and old[field] != current[field]
+                       for field in ("min_unit", "median_unit", "mean_unit", "quantity", "listings")):
+                    raise ValueError(f"Existing observation conflicts with Blizzard data for item {item_id}")
             if cursor.rowcount == 0 and current.get("mean_unit") is not None:
                 execute(db, """UPDATE observations SET mean_unit=?
                     WHERE house_key=? AND item_id=? AND observed_at=? AND mean_unit IS NULL""",
                     (current["mean_unit"], house_key, item_id, observed))
+            if cursor.rowcount == 0 and stats.get("market_value") is not None:
+                execute(db, """UPDATE observations SET market_value=?
+                    WHERE house_key=? AND item_id=? AND observed_at=? AND market_value IS NULL""",
+                    (stats["market_value"], house_key, item_id, observed))
         execute(db, "INSERT INTO collection_runs (house_key, finished_at, status) VALUES (?, ?, ?)",
                 (house_key, datetime.now(timezone.utc).isoformat(), "ok"))
     return inserted
 
 
-def collect_once(keys: list[int], owner: str | None = None) -> bool:
-    provider = Provider()
+def collect_once(keys: list[int], owner: str | None = None, source: str = "forever") -> bool:
+    provider = BlizzardProvider() if source == "blizzard" else Provider()
     ok = True
     try:
         for key in keys:
             try:
                 ingredient_ids = set(recipe_ingredients())
                 output_ids = set(recipe_outputs())
-                house, rows = fetch_market(provider, key, ingredient_ids | output_ids)
+                if source == "blizzard":
+                    house, rows = fetch_blizzard_market(provider, key)
+                else:
+                    house, rows = fetch_market(provider, key, ingredient_ids | output_ids)
                 count = save_market(house, rows, ingredient_ids, output_ids, owner)
                 log.info("House %s: snapshot %s; saved %s new observations from %s matching items",
                          key, house["_snapshot"], count, len(rows))
@@ -184,20 +205,24 @@ def collect_once(keys: list[int], owner: str | None = None) -> bool:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Fetch Forever AH snapshots")
     parser.add_argument("--loop", action="store_true", help="Collect after expected provider updates and process refresh requests")
+    parser.add_argument("--source", choices=("forever", "blizzard"), default="forever",
+                        help="Price source (default: forever)")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     keys = [int(value.strip()) for value in os.environ.get("HOUSE_KEYS", "2").split(",") if value.strip()]
     if not keys or any(key <= 0 for key in keys):
         raise ValueError("HOUSE_KEYS must contain positive provider house keys")
+    if args.source == "blizzard" and keys != [2]:
+        raise ValueError("Direct Blizzard collection supports only HOUSE_KEYS=2")
     init_db()
     if not args.loop:
-        if not collect_once(keys):
+        if not collect_once(keys, source=args.source):
             raise SystemExit(1)
         return
-    run_loop(keys)
+    run_loop(keys, source=args.source)
 
 
-def run_loop(keys: list[int]) -> None:
+def run_loop(keys: list[int], source: str = "forever") -> None:
     owner = uuid.uuid4().hex
     heartbeat(keys, owner)
     stopped = threading.Event()
@@ -222,7 +247,7 @@ def run_loop(keys: list[int]) -> None:
                     started = time.monotonic()
                     log.info("House %s: collection started (provider-synchronized schedule)", key)
                     try:
-                        success = collect_once([key], owner)
+                        success = collect_once([key], owner, source) if source != "forever" else collect_once([key], owner)
                     finally:
                         finish_collection(key, owner, success)
                         log.info("House %s: collection %s in %.1f seconds", key,
